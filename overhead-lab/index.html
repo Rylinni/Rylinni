@@ -1,0 +1,442 @@
+<title>Overhead Lab</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;600;700&display=swap">
+<style>
+/* Layout: one phone-width column, a protractor dial as the signature, bottom tab bar. */
+:root{
+  --bg:#eef1f0; --surface:#ffffff; --sunk:#e2e7e5; --ink:#141c1a; --muted:#5a6663; --line:#cdd5d2;
+  --accent:#1f47c4; --accent-ink:#ffffff; --limit:#b5630a; --good:#1c7a52; --bad:#b3261e;
+  --display:"Barlow Condensed","Arial Narrow",sans-serif; --body:"Barlow",system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#0e1413; --surface:#171f1d; --sunk:#202a28; --ink:#e9efed; --muted:#96a3a0; --line:#2c3836;
+  --accent:#8ea6ff; --accent-ink:#0b1022; --limit:#f0a53a; --good:#5fd09c; --bad:#ff8a80; color-scheme:dark } }
+:root[data-theme="dark"]{
+  --bg:#0e1413; --surface:#171f1d; --sunk:#202a28; --ink:#e9efed; --muted:#96a3a0; --line:#2c3836;
+  --accent:#8ea6ff; --accent-ink:#0b1022; --limit:#f0a53a; --good:#5fd09c; --bad:#ff8a80; color-scheme:dark }
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:400 16px/1.5 var(--body);
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:16px 96px}
+#app{max-width:640px;margin:0 auto;display:flex;flex-direction:column;gap:20px}
+h1,h2,h3{font-family:var(--display);font-weight:600;line-height:1.1;margin:0;text-wrap:balance;letter-spacing:.01em}
+h1{font-size:34px} h2{font-size:26px} h3{font-size:20px}
+p{margin:0} .muted{color:var(--muted)} .small{font-size:14px}
+.eyebrow{font:600 12px/1 var(--body);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.num{font-family:var(--display);font-variant-numeric:tabular-nums;font-weight:600}
+.stack{display:flex;flex-direction:column;gap:12px} .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.between{justify-content:space-between} .grow{flex:1;min-width:0}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.rule{border:0;border-top:1px solid var(--line);margin:0}
+button{font:600 16px/1 var(--body);color:var(--ink);background:var(--sunk);border:1px solid var(--line);border-radius:4px;padding:12px 14px;cursor:pointer}
+button.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+button.ghost{background:transparent} button.sm{padding:8px 10px;font-size:14px}
+button.danger{color:var(--bad)}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+input,select,textarea{font:500 16px var(--body);color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:10px;width:100%;min-width:0}
+input[type=number]{font-family:var(--display);font-size:20px;font-variant-numeric:tabular-nums;padding:6px 8px}
+label{font-size:13px;color:var(--muted);display:flex;flex-direction:column;gap:4px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tag{font:600 11px/1 var(--body);letter-spacing:.08em;text-transform:uppercase;padding:5px 7px;border:1px solid var(--line);border-radius:3px;color:var(--muted);white-space:nowrap}
+.tag.lv{color:var(--accent);border-color:var(--accent)} .tag.lim{color:var(--limit);border-color:var(--limit)}
+details{border-top:1px solid var(--line);padding-top:10px} summary{cursor:pointer;font-weight:600}
+details>div{padding-top:8px;display:flex;flex-direction:column;gap:8px}
+ol,ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:4px}
+/* dial */
+.dial{display:grid;grid-template-columns:1fr;gap:4px;justify-items:center}
+.dial svg{width:100%;max-width:420px;height:auto;display:block}
+.dialnums{display:flex;gap:28px;justify-content:center;align-items:baseline}
+.dialnums .num{font-size:56px;line-height:1}
+/* ladder */
+.ladder{border-left:3px solid var(--ink);border-right:3px solid var(--ink);padding:6px 0;display:flex;flex-direction:column;gap:6px}
+.rung{position:relative;padding:8px 10px;display:flex;justify-content:space-between;gap:8px;align-items:center;background:var(--sunk)}
+.rung i{position:absolute;inset:0 auto 0 0;background:var(--accent);opacity:.18}
+.rung.limiter i{background:var(--limit);opacity:.3}
+.rung>span{position:relative;min-width:0}.rung>span:first-child{display:flex;flex-direction:column;gap:4px;align-items:flex-start}.rung>span:last-child{text-align:right;flex:none;max-width:45%}
+/* sets */
+.sets{display:flex;flex-direction:column;gap:6px}
+.set{display:grid;grid-template-columns:28px 1fr 1fr 48px;gap:8px;align-items:center}
+.set .n{font-family:var(--display);font-size:20px;color:var(--muted)}
+.set button{padding:10px 0} .set.done button{background:var(--good);color:var(--surface);border-color:var(--good)}
+.timer{position:sticky;bottom:84px;background:var(--ink);color:var(--bg);border-radius:6px;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.timer .num{font-size:34px;line-height:1} .timer button{background:transparent;color:var(--bg);border-color:var(--muted)}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--surface);border-top:1px solid var(--line);display:flex;justify-content:center;
+  padding:6px max(8px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px));z-index:5}
+nav div{display:flex;width:100%;max-width:640px}
+nav button{flex:1;background:transparent;border:0;border-top:3px solid transparent;border-radius:0;padding:12px 2px;font-size:13px;color:var(--muted)}
+nav button[aria-current=true]{color:var(--ink);border-top-color:var(--accent)}
+canvas{max-width:100%;touch-action:none;border:1px solid var(--line);border-radius:4px;background:var(--sunk)}
+.chart text{font:500 11px var(--body);fill:var(--muted)}
+.note{border-left:3px solid var(--limit);padding:2px 0 2px 10px}
+@media (prefers-reduced-motion: no-preference){ .needle{transition:transform .6s ease-out} }
+</style>
+
+<div id="app"></div>
+<nav aria-label="Sections"><div id="tabs"></div></nav>
+
+<script>
+"use strict";
+/* ---------- content: drills ---------- */
+const LV = ["Heavily assisted","Assisted","Resisted","Heavily resisted"];
+const TISSUE = {lats:"Lats", pec:"Pec major", er:"Internal rotators (subscapularis, teres major)", pmin:"Pec minor", strength:"Strength at end range"};
+// dose: type reps|hold. tempo = lower / pause in stretch / lift / pause at top (seconds)
+const D = {
+ l0:{n:"Bench lat stretch, stick palms-up",t:"lats",lv:0,eq:"Stick, bench or chair",dose:{sets:3,hold:45,rest:60},
+  setup:"Kneel in front of a bench. Hold the stick with palms facing you, hands shoulder-width, and put both elbows on the bench.",
+  doit:["Sit hips back and let the chest sink between the arms. Keep the ribs pulled down so the low back does not arch.","Bend the elbows so the stick travels behind your head. The palms-up grip keeps the arms turned out, which is what puts the lats on stretch.","For the last 10 seconds, press the elbows hard into the bench, then relax and sink further."],
+  prog:"Add depth first. When 3 x 45 s feels easy at full depth, move to the dumbbell pullover stretch."},
+ l1:{n:"Dumbbell pullover stretch",t:"lats",lv:1,eq:"Dumbbell, bench or floor",dose:{sets:3,reps:6,tempo:[5,5,2,0],rest:90},
+  setup:"Lie on your back, knees bent, low back flat. Hold one dumbbell in both hands above the chest, elbows almost straight, thumbs pointing back.",
+  doit:["Lower the weight behind your head over 5 seconds. Do not let the ribs lift.","Spend 5 seconds at the bottom. Let the weight pull you into range while you breathe out.","Pull back up under control."],
+  prog:"Add 0.5 to 1 kg when all 18 reps reach the same depth with ribs down. Most people never need more than 10 kg."},
+ l2:{n:"Stick lift-off from lat stretch",t:"lats",lv:2,eq:"Stick, bench",dose:{sets:3,reps:6,tempo:[2,0,1,3],rest:90},
+  setup:"Same position as the bench lat stretch, but elbows straight and hands on the bench holding the stick palms-up. Sink to your end range.",
+  doit:["Without changing your chest height, lift the stick off the bench.","Hold the lift for 3 seconds. Even a few millimetres counts.","Lower and sink a little deeper before the next rep."],
+  prog:"First raise the lift height, then add a small plate or dumbbell to the stick."},
+ l3:{n:"Prone weighted overhead raise",t:"lats",lv:3,eq:"Light dumbbell, bench or floor",dose:{sets:3,reps:6,tempo:[3,0,1,3],rest:120},
+  setup:"Lie face down, forehead on the floor or bench, one arm straight overhead, thumb up. Hold a light dumbbell (start at 0.5 to 2 kg).",
+  doit:["Lift the weight past your ear without bending the elbow or lifting the chest.","Hold the top for 3 seconds. The weight is heaviest exactly where the lifting muscles are shortest and the lats are longest.","Lower over 3 seconds."],
+  prog:"Add load only when every rep clears the ear. Going from 2 kg to 10 kg with full range is a long-term goal."},
+ p0:{n:"High wall pec stretch, arm turned out",t:"pec",lv:0,eq:"Wall or door frame",dose:{sets:3,hold:45,rest:60,side:true},
+  setup:"Stand side-on to a wall. Place the hand and forearm on it with the arm in a high V (about 135 degrees), palm forward, thumb back.",
+  doit:["Step through and turn the chest away until the front of the chest and armpit stretch.","Keep the shoulder blade back and the ribs down.","For the last 10 seconds push the hand into the wall, then relax and turn further."],
+  prog:"When this is easy, move to the dumbbell fly stretch."},
+ p1:{n:"Dumbbell fly stretch",t:"pec",lv:1,eq:"Two dumbbells, bench or cushions under the back",dose:{sets:3,reps:6,tempo:[5,5,2,0],rest:90},
+  setup:"Lie on your back with the upper back raised (bench, or cushions lengthways under the spine). Hold dumbbells above the chest, palms up toward your face, elbows slightly bent.",
+  doit:["Open the arms into a high V over 5 seconds.","Spend 5 seconds at the bottom and let the weights open the chest.","Bring them back together."],
+  prog:"Add 0.5 to 1 kg when depth is equal on every rep."},
+ p2:{n:"Pec stretch lift-off",t:"pec",lv:2,eq:"Wall",dose:{sets:3,reps:6,tempo:[2,0,1,3],rest:90,side:true},
+  setup:"Set up the high wall pec stretch and go to your end range.",
+  doit:["Keep the chest where it is and lift the hand and forearm off the wall.","Hold 3 seconds.","Return, then turn a little further for the next rep."],
+  prog:"Stand deeper into the stretch before each set."},
+ p3:{n:"Prone high-V raise",t:"pec",lv:3,eq:"Light dumbbells",dose:{sets:3,reps:8,tempo:[3,0,1,2],rest:120},
+  setup:"Lie face down on a bench or the floor, arms in a high V, thumbs up.",
+  doit:["Lift both arms as high as you can without lifting the chest.","Hold 2 seconds at the top.","Lower over 3 seconds."],
+  prog:"Add 0.5 kg when all reps reach the same height."},
+ e0:{n:"Stick-levered external rotation stretch",t:"er",lv:0,eq:"Stick",dose:{sets:3,hold:45,rest:60,side:true},
+  setup:"Hold the stick in one hand so it runs down the outside of the upper arm, behind the elbow. Raise that elbow to shoulder height in front or to the side, bent to 90 degrees.",
+  doit:["With the other hand pull the bottom of the stick forward and up. This levers the forearm back and turns the arm out.","Keep the elbow still and the shoulder from rolling forward.","For the last 10 seconds push the forearm against the stick, then relax and take up the slack."],
+  prog:"Repeat with the elbow higher (closer to overhead) once shoulder height is comfortable."},
+ e1:{n:"Weighted external rotation stretch, lying",t:"er",lv:1,eq:"Light dumbbell",dose:{sets:3,reps:6,tempo:[5,5,2,0],rest:90,side:true},
+  setup:"Lie on your back, upper arm out at 90 degrees and resting on the floor, elbow bent to 90 degrees, forearm vertical, a 1 to 4 kg dumbbell in the hand.",
+  doit:["Let the forearm fall back toward the floor beside your head over 5 seconds.","Spend 5 seconds at the bottom. The front of the shoulder must not lift.","Rotate back to vertical."],
+  prog:"Add 0.5 kg when the back of the hand gets within a few centimetres of the floor."},
+ e2:{n:"Dumbbell external rotation, elbow on knee",t:"er",lv:2,eq:"Dumbbell, bench or step",dose:{sets:3,reps:8,tempo:[4,0,1,1],rest:90,side:true},
+  setup:"Sit side-on on a bench with one foot up on it. Rest that side's elbow on the knee, forearm across the body, dumbbell in hand.",
+  doit:["Rotate the forearm up until it is vertical or past it.","Pause 1 second at the top.","Lower over 4 seconds. Upper arm stays still."],
+  prog:"Structural balance lift. Add 0.5 kg when you get 3 x 8 at tempo."},
+ e3:{n:"Prone 90/90 rotation lift-off",t:"er",lv:3,eq:"Bench or floor, light dumbbell later",dose:{sets:3,reps:6,tempo:[3,0,1,3],rest:120},
+  setup:"Lie face down, upper arms out at 90 degrees, elbows bent to 90 degrees, forearms pointing forward.",
+  doit:["Keep the elbows down and lift the hands as high as you can.","Hold 3 seconds.","Lower over 3 seconds."],
+  prog:"Add 0.5 kg in each hand only when the hands clear head height."},
+ m0:{n:"Door-frame pec minor stretch",t:"pmin",lv:0,eq:"Door frame",dose:{sets:3,hold:45,rest:60,side:true},
+  setup:"Forearm on a door frame with the elbow just above shoulder height. Step the same-side foot forward.",
+  doit:["Let the shoulder blade tip back and down as you turn the chest away.","You should feel it high in the chest near the front of the shoulder, not in the shoulder joint.","Breathe out slowly for the whole hold."],
+  prog:"Follow with the shoulder-blade lift-off so the new range is used."},
+ m2:{n:"Prone shoulder-blade lift-off",t:"pmin",lv:2,eq:"Floor",dose:{sets:3,reps:8,tempo:[2,0,1,3],rest:60},
+  setup:"Lie face down, arms by your sides, palms down, forehead on the floor.",
+  doit:["Lift the front of both shoulders off the floor by tipping the shoulder blades back.","Hold 3 seconds without shrugging.","Lower slowly."],
+  prog:"Progress by moving the arms out to a low V."},
+ i1:{n:"Band wall slide with lift-off",t:"strength",lv:2,eq:"Closed-loop band, wall",dose:{sets:3,reps:8,tempo:[3,0,2,2],rest:90},
+  setup:"Loop the band around both wrists. Stand facing a wall, forearms on it, palms facing each other. Press the wrists apart against the band.",
+  doit:["Keep the outward pressure and slide the forearms up the wall until the arms are straight.","At the top, lift the hands off the wall for 2 seconds.","Slide down over 3 seconds. Ribs stay down."],
+  prog:"Use a stronger band, or stand further from the wall."},
+ i2:{n:"Seated wall stick raise, palms-up",t:"strength",lv:3,eq:"Stick, wall, small weight later",dose:{sets:3,reps:6,tempo:[3,0,2,3],rest:120},
+  setup:"Sit with your whole back and head against a wall. Hold the stick palms-up, hands shoulder-width, elbows locked.",
+  doit:["Raise the stick overhead as far as you can. The low back stays on the wall and the elbows stay locked.","Hold the top for 3 seconds and try to reach the wall.","Lower over 3 seconds."],
+  prog:"Narrow the grip first, then hang a small weight on the stick."},
+ s1:{n:"Trap-3 raise",t:"strength",lv:2,eq:"Dumbbell, bench or table to lean on",dose:{sets:3,reps:8,tempo:[4,0,1,2],rest:90,side:true},
+  setup:"Hinge forward with the free hand and forehead supported on a bench. Working arm hangs down, thumb up.",
+  doit:["Raise the arm in a high V until it is level with the ear, leading with the thumb.","Hold 2 seconds. Think of the shoulder blade sliding down and in.","Lower over 4 seconds."],
+  prog:"Structural balance lift for the lower traps. Add 0.5 kg when you get 3 x 8 at tempo."},
+ s4:{n:"Band reach and upward rotation",t:"strength",lv:2,eq:"Closed-loop band",dose:{sets:3,reps:10,tempo:[3,0,1,2],rest:60},
+  setup:"Band around the upper back and held in both hands, arms straight in front at shoulder height.",
+  doit:["Reach the hands forward so the shoulder blades wrap around the ribs.","Keep reaching and raise the arms overhead. Hold 2 seconds.","Lower over 3 seconds without letting the blades pinch back early."],
+  prog:"Trains the shoulder blade to rotate up with the arm. Use a stronger band when 3 x 10 is smooth."}
+};
+const LINE = {lats:["l0","l1","l2","l3"], pec:["p0","p1","p2","p3"], er:["e0","e1","e2","e3"], pmin:["m0","m0","m2","m2"]};
+const PHASES = [
+ {n:"Open",d:"Find range. The first stretches are heavily assisted, so body weight does most of the work. One resisted drill starts teaching you to hold it."},
+ {n:"Load",d:"The same tissues, now with dumbbell-loaded stretches and slow lowering. Time at the bottom is the stimulus."},
+ {n:"Own",d:"Mostly resisted work at end range. The goal is to lift into the range you opened, with load."}
+];
+/* ---------- content: assessment ---------- */
+const TESTS = [
+ {part:"Part 1. The big picture"},
+ {k:"leahy",n:"Leahy stick flexion test",u:"°",target:180,photo:3,
+  how:["Sit tall on the floor or a chair with your back against a wall. Film from the side.","Hold the stick upright in one fist, arm straight out in front, thumb on top.","Raise the straight arm overhead. Stop the moment the stick tips inward, the elbow bends, or the back leaves the wall.","Measure the angle between your torso and your upper arm. 180 is the arm straight overhead."],
+  why:"The stick shows rotation. Lats, pec major, subscapularis and teres major all turn the arm in, so when one of them runs out of length the stick tips. Lifting the arms without watching rotation hides this. About 165 is enough for a straight handstand line. 180 is rare."},
+ {k:"active",n:"Active shoulder flexion",u:"°",target:180,photo:3,
+  how:["Same seat against the wall, no stick. Thumb up, elbow locked.","Lift the arm as high as you can under its own power. Back stays on the wall.","Measure torso to upper arm."],why:"What you can reach with your own strength."},
+ {k:"passive",n:"Passive shoulder flexion",u:"°",target:180,photo:3,
+  how:["Kneel and put both hands on a bench or wall, thumbs up, elbows locked.","Sink the chest toward the floor with the ribs pulled down.","Measure torso to upper arm from a side photo."],why:"What the joint allows with help. The gap between passive and active is range you have but cannot use yet."},
+ {part:"Part 2. Which tissue is short"},
+ {k:"lat",n:"Lat length test",u:"°",target:180,photo:3,
+  how:["Lie on your back, knees bent, low back pressed flat.","Take straight arms overhead, shoulder-width, thumbs pointing to the floor behind you.","Let them rest at end range. If the low back lifts, stop there.","Measure torso to upper arm. Arms resting on the floor is 180."],why:"With the back flat and arms turned out, the lats are the main thing left that can stop you."},
+ {k:"pec",n:"Pec major length test",u:"cm",target:0,lower:true,
+  how:["Lie on your back, knees bent, low back flat.","Take one straight arm out into a high V (about 135 degrees), palm up, and relax it.","Measure the gap from the back of the wrist to the floor."],why:"The high V with the palm up lengthens the lower fibres of pec major, the part that limits overhead reach. Target is 0 cm with the ribs down."},
+ {k:"er",n:"External rotation length test",u:"°",target:90,photo:2,
+  how:["Lie on your back, upper arm out at 90 degrees on the floor, elbow bent 90 degrees, forearm pointing at the ceiling.","Let the forearm fall back toward the floor beside your head. The front of the shoulder must stay down.","Measure how far the forearm has moved from vertical. Flat on the floor is 90."],why:"Tests subscapularis and teres major, the deep internal rotators."},
+ {k:"pmin",n:"Pec minor check",u:"cm",target:2.5,lower:true,
+  how:["Lie on your back, arms relaxed by your sides, palms up.","Measure from the floor to the back edge of the bony tip of the shoulder."],why:"A short pec minor tips the shoulder blade forward and blocks it from rotating up with the arm. Around 2.5 cm or less is a common guide."},
+ {part:"Part 3. Structural balance"},
+ {k:"erKg",n:"Dumbbell external rotation, best 8 reps",u:"kg",strength:true,
+  how:["Elbow on knee, 4 seconds down, full range.","Record the heaviest weight you can do for 8 clean reps on each side."],why:"Rotator cuff strength. A common strength-coaching guide is about 10% of your close-grip bench press for 8 reps."},
+ {k:"trapKg",n:"Trap-3 raise, best 8 reps",u:"kg",strength:true,
+  how:["Chest supported, thumb up, raise in a high V to ear height, 2 second hold.","Record the heaviest weight for 8 clean reps on each side."],why:"Lower trapezius strength, which rotates the shoulder blade up as the arm rises. Guide: about 10% of close-grip bench for 8 reps."}
+];
+const SOURCES = [
+ ["Shoulder module page (what the paid course contains, equipment)","https://www.matthewismith.com/shoulders"],
+ ["Mobility & Flexibility Toolkit page (3 to 5 stretches, 1 to 2 sessions a week, recovery, measuring angles on photos)","https://www.matthewismith.com/mftk"],
+ ["Mechanics Of Shoulder Mobility & Flexibility (YouTube, 29 min)","https://www.youtube.com/watch?v=Pg4X26PbdS4"],
+ ["The Blueprint to Get Flexible Once, Forever (YouTube, 39 min)","https://www.youtube.com/watch?v=3j7oSqCuTHs"],
+ ["His post on the Leahy stick flexion test and the internal rotators","https://www.tiktok.com/@matthewismith/video/7269335384746626336"],
+ ["Free masterclass (flexibility ladder, assisted to resisted spectrum, stretch stacking)","https://www.matthewismith.com/mftk-masterclass-opt-org"]
+];
+
+/* ---------- state ---------- */
+const KEY="overheadlab.v1";
+let S={ts:0,bench:null,assess:[],phase:0,phaseStart:null,sessions:[],draft:null};
+let tab="today", ui={openTest:null,resetArm:false,photo:null,timer:null};
+try{const r=localStorage.getItem(KEY); if(r) S=Object.assign(S,JSON.parse(r));}catch(e){}
+let ref=null, pushT=null, pushing=false, dirty=false;
+function save(){S.ts=Date.now(); try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){} dirty=true; clearTimeout(pushT); pushT=setTimeout(push,1200);}
+async function push(){ if(!ref||pushing||!dirty) return; pushing=true; dirty=false;
+  try{await ref.set({json:JSON.stringify(S),ts:S.ts});}catch(e){dirty=true;} pushing=false; if(dirty){clearTimeout(pushT);pushT=setTimeout(push,4000);} }
+async function initSync(){ try{
+  if(!window.claude||!window.claude.use) return;
+  const [db,user]=await Promise.all([window.claude.use("db"),window.claude.use("user")]);
+  if(!db||!user) return; const id=await user.id(); if(!id) return;
+  ref=db.collection("data/users/"+id).doc("state");
+  const snap=await ref.get();
+  if(snap.exists){ const d=snap.data(); if(d&&d.ts>S.ts&&d.json){ S=Object.assign(S,JSON.parse(d.json)); try{localStorage.setItem(KEY,d.json);}catch(e){} render(); } else if(S.ts>(d&&d.ts||0)){dirty=true;push();} }
+  else if(S.ts){dirty=true;push();}
+ }catch(e){} }
+
+/* ---------- logic ---------- */
+const today=()=>new Date().toISOString().slice(0,10);
+const fmtDate=d=>new Date(d+"T12:00").toLocaleDateString(undefined,{day:"numeric",month:"short"});
+const daysBetween=(a,b)=>Math.round((new Date(b+"T12:00")-new Date(a+"T12:00"))/864e5);
+const latest=()=>S.assess[S.assess.length-1]||null;
+const worst=(a,k,lower)=>{const v=[a[k+"L"],a[k+"R"]].filter(x=>x!=null&&x!==""); if(!v.length) return null; return lower?Math.max(...v):Math.min(...v);};
+const clamp=x=>Math.max(0,Math.min(1,x));
+function ladder(a){ // each rung: how much of the target you have (0..1)
+  const r=[]; let v;
+  if((v=worst(a,"lat"))!=null) r.push({t:"lats",pct:clamp(v/180),txt:v+"° of 180°"});
+  if((v=worst(a,"pec",true))!=null) r.push({t:"pec",pct:clamp(1-v/20),txt:v+" cm off the floor"});
+  if((v=worst(a,"er"))!=null) r.push({t:"er",pct:clamp(v/90),txt:v+"° of 90°"});
+  if((v=worst(a,"pmin",true))!=null) r.push({t:"pmin",pct:clamp(1-Math.max(0,v-2.5)/8),txt:v+" cm (guide 2.5)"});
+  const g=gap(a); if(g!=null) r.push({t:"strength",pct:clamp(1-Math.max(0,g-5)/40),txt:g+"° you cannot lift into"});
+  return r.sort((x,y)=>x.pct-y.pct);
+}
+function gap(a){const p=worst(a,"passive"),ac=worst(a,"active"); return (p!=null&&ac!=null)?Math.max(0,p-ac):null;}
+function buildProgram(){
+  const a=latest(); const ph=S.phase;
+  let order=["lats","er","pec","pmin"];
+  if(a){const l=ladder(a).filter(x=>x.t!=="strength").map(x=>x.t); order=l.concat(order.filter(t=>!l.includes(t)));}
+  const [t1,t2]=order; const g=a?gap(a):null;
+  const lv1=[0,1,1][ph], own=[2,3,3][ph]; let lv2=[0,1,3][ph]; if(g!=null&&g>=15&&ph<2) lv2=2;
+  const ids=[LINE[t1][lv1], LINE[t2][lv2], LINE[t1][own], ph===0?"i1":"i2"];
+  let sb=(S.sessions.length%2===0)?"s1":"e2";
+  if(a&&a.erKgL!=null&&a.trapKgL!=null){ sb=(Math.min(a.erKgL,a.erKgR??a.erKgL)<=Math.min(a.trapKgL,a.trapKgR??a.trapKgL))?"e2":"s1"; }
+  if(ids.includes(sb)) sb=sb==="e2"?"s1":"s4";
+  ids.push(sb);
+  return [...new Set(ids)];
+}
+function lastLog(id){ for(let i=S.sessions.length-1;i>=0;i--){const d=S.sessions[i].drills.find(x=>x.id===id); if(d&&d.sets.some(s=>s.done)) return d;} return null; }
+function suggestion(id){ const d=D[id], l=lastLog(id); if(!l) return null;
+  const done=l.sets.filter(s=>s.done); const load=Math.max(...done.map(s=>+s.load||0));
+  if(d.dose.hold) return {load,msg:"Last time: "+done.length+" holds"+(load?" at "+load+" kg":"")+". Go deeper before adding anything."};
+  const full=done.length>=d.dose.sets&&done.every(s=>(+s.reps||0)>=d.dose.reps);
+  return {load:full?load+0.5:load,msg:"Last time: "+done.map(s=>(s.load||0)+" kg x "+(s.reps||0)).join(", ")+". "+(full?"All reps done, so add 0.5 kg today.":"Repeat the load and finish every rep.")};
+}
+function nextDue(){ const l=S.sessions[S.sessions.length-1]; if(!l) return {ok:true,msg:"No sessions yet."};
+  const n=daysBetween(l.date,today()); if(n<3) return {ok:false,msg:"Last session was "+(n===0?"today":n+" day"+(n>1?"s":"")+" ago")+". Leave at least 3 days so the tissue recovers. More sessions do not mean more progress."};
+  return {ok:true,msg:"Last session was "+n+" days ago. You are recovered."}; }
+function leahySeries(){ const pts=[];
+  S.assess.forEach(a=>{ if(a.leahyL!=null||a.leahyR!=null) pts.push({d:a.date,L:a.leahyL,R:a.leahyR}); });
+  S.sessions.forEach(s=>{ if(s.post&&(s.post.L!=null||s.post.R!=null)) pts.push({d:s.date,L:s.post.L,R:s.post.R}); });
+  return pts.sort((a,b)=>a.d<b.d?-1:1); }
+function sixWeekCheck(){ const p=leahySeries(); if(p.length<2||!S.phaseStart) return null;
+  const wk=daysBetween(S.phaseStart,today())/7; if(wk<6) return {wk:Math.floor(wk)};
+  const first=p.find(x=>x.d>=S.phaseStart)||p[0], last=p[p.length-1];
+  const ch=Math.max((last.L??0)-(first.L??0),(last.R??0)-(first.R??0)); return {wk:Math.floor(wk),ch}; }
+
+/* ---------- render helpers ---------- */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const doseTxt=d=>d.hold?`${d.sets} x ${d.hold} s hold${d.side?" each side":""}`:`${d.sets} x ${d.reps}${d.side?" each side":""} · tempo ${d.tempo.join("-")}`;
+function dial(L,R){ // protractor: 90° (arm forward) on the left sweeping up to 180° (overhead)
+  const cx=210,cy=200,r=170; const pt=(deg,rad)=>{const a=(deg-90)/90*Math.PI/2; return [cx-rad*Math.cos(a),cy-rad*Math.sin(a)];};
+  let ticks=""; for(let d=90;d<=180;d+=5){const big=d%15===0; const [x1,y1]=pt(d,r),[x2,y2]=pt(d,r-(big?16:8));
+    ticks+=`<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="var(--muted)" stroke-width="${big?2:1}"/>`;
+    if(big){const [tx,ty]=pt(d,r+14); ticks+=`<text x="${tx.toFixed(1)}" y="${(ty+4).toFixed(1)}" text-anchor="middle" style="font:600 12px var(--body);fill:var(--muted)">${d}</text>`;} }
+  const [ax,ay]=pt(90,r),[bx,by]=pt(180,r),[hx,hy]=pt(165,r),[hx2,hy2]=pt(165,r-26);
+  const needle=(v,col,w)=>{ if(v==null) return ""; const [x,y]=pt(Math.max(90,Math.min(180,v)),r-30); return `<line x1="${cx}" y1="${cy}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="${col}" stroke-width="${w}" stroke-linecap="round"/>`; };
+  return `<svg viewBox="0 0 420 222" role="img" aria-label="Leahy stick flexion angle, left ${L??"not measured"}, right ${R??"not measured"}, target 180 degrees">
+   <path d="M${ax} ${ay} A${r} ${r} 0 0 1 ${bx} ${by}" fill="none" stroke="var(--line)" stroke-width="2"/>${ticks}
+   <line x1="${hx.toFixed(1)}" y1="${hy.toFixed(1)}" x2="${hx2.toFixed(1)}" y2="${hy2.toFixed(1)}" stroke="var(--limit)" stroke-width="3"/>
+   ${needle(L,"var(--accent)",5)}${needle(R,"var(--ink)",3)}
+   <circle cx="${cx}" cy="${cy}" r="7" fill="var(--ink)"/>
+   <line x1="${cx}" y1="${cy}" x2="${cx}" y2="${cy+18}" stroke="var(--ink)" stroke-width="5"/>
+  </svg>`; }
+function ladderHTML(a){ const l=ladder(a); if(!l.length) return `<p class="muted small">Enter the Part 2 tests to see your ladder.</p>`;
+  return `<div class="ladder">${l.map((x,i)=>`<div class="rung ${i===0?"limiter":""}"><i style="width:${Math.round(x.pct*100)}%"></i><span><b>${esc(TISSUE[x.t])}</b>${i===0?'<span class="tag lim">Current limiter</span>':""}</span><span class="small num">${esc(x.txt)}</span></div>`).join("")}</div>`; }
+function drillCard(id,open){ const d=D[id]; return `<details ${open?"open":""}><summary>${esc(d.n)}</summary><div>
+  <div class="row"><span class="tag lv">${LV[d.lv]}</span><span class="tag">${esc(TISSUE[d.t].split(" (")[0])}</span><span class="tag">${esc(d.eq)}</span></div>
+  <p class="num" style="font-size:20px">${doseTxt(d.dose)} · rest ${d.dose.rest} s</p>
+  <p><b>Set up.</b> ${esc(d.setup)}</p><ol>${d.doit.map(x=>`<li>${esc(x)}</li>`).join("")}</ol>
+  <p class="small muted"><b>Progress.</b> ${esc(d.prog)}</p></div></details>`; }
+
+/* ---------- views ---------- */
+function vToday(){
+  const a=latest(), due=nextDue(), prog=buildProgram(), chk=sixWeekCheck();
+  if(S.draft) return vSession();
+  let h=`<header class="stack"><span class="eyebrow">Overhead Lab · Phase ${S.phase+1} of 3 · ${PHASES[S.phase].n}</span>
+   <div class="dial">${dial(a?.leahyL,a?.leahyR)}
+    <div class="dialnums"><div><span class="num" style="color:var(--accent)">${a?.leahyL??"–"}</span><span class="muted">° left</span></div><div><span class="num">${a?.leahyR??"–"}</span><span class="muted">° right</span></div></div>
+    <p class="small muted">Leahy stick flexion. Amber mark is 165°, enough for a straight handstand line. Full range is 180°.</p></div></header>`;
+  if(!a) h+=`<section class="panel"><h2>Start with the assessment</h2><p>The program is built from what limits you. Three parts, about 20 minutes, with a phone, a stick and a wall. Until then you get a general program that assumes tight lats.</p><button class="primary" data-act="tab" data-v="assess">Do the assessment</button></section>`;
+  else h+=`<section class="stack"><h2>Your flexibility ladder</h2><p class="small muted">Each rung is one restriction. The shortest rung stops you first, so it gets the most work.</p>${ladderHTML(a)}</section>`;
+  if(chk&&chk.ch!=null) h+=`<section class="panel"><h3>Week ${chk.wk} check</h3><p>${chk.ch>=3?`Your Leahy angle is up ${chk.ch}° this phase. Move to the next phase or keep going.`:`Less than 3° of change in six weeks. Pivot: re-assess, and expect a different limiter.`}</p><div class="row"><button class="sm" data-act="tab" data-v="assess">Re-assess</button>${S.phase<2?`<button class="sm" data-act="phase" data-v="${S.phase+1}">Start phase ${S.phase+2}</button>`:""}</div></section>`;
+  h+=`<section class="panel"><div class="row between"><h2>Today's session</h2><span class="tag">${prog.length} drills</span></div>
+   <p class="small ${due.ok?"muted":""}">${due.ok?"":"<b>Not yet.</b> "}${esc(due.msg)}</p>
+   <ol>${prog.map(id=>`<li><b>${esc(D[id].n)}</b> <span class="muted small">${LV[D[id].lv].toLowerCase()} · ${doseTxt(D[id].dose)}</span></li>`).join("")}</ol>
+   <p class="small muted">The order is deliberate. Each stretch opens range for the next one, and the resisted drills come after the range is open.</p>
+   <button class="primary" data-act="start">${due.ok?"Start session":"Start anyway"}</button></section>`;
+  return h;
+}
+function vSession(){
+  const dr=S.draft; let h=`<header class="stack"><span class="eyebrow">Session · ${fmtDate(dr.date)}</span><h1>${PHASES[S.phase].n} session</h1></header>
+  <section class="panel"><h3>Before: quick Leahy test</h3><p class="small muted">One rep each side, cold. This is how you know the session worked.</p>
+   <div class="pair"><label>Left °<input type="number" inputmode="decimal" id="preL" data-bind="pre.L" value="${dr.pre.L??""}"></label><label>Right °<input type="number" inputmode="decimal" id="preR" data-bind="pre.R" value="${dr.pre.R??""}"></label></div></section>`;
+  dr.drills.forEach((x,di)=>{ const d=D[x.id], sg=suggestion(x.id);
+    h+=`<section class="panel"><div class="row between"><span class="eyebrow">Drill ${di+1} of ${dr.drills.length}</span><span class="tag lv">${LV[d.lv]}</span></div>
+    <h2>${esc(d.n)}</h2><p class="num" style="font-size:20px">${doseTxt(d.dose)}</p>
+    ${sg?`<p class="small note">${esc(sg.msg)}</p>`:""}
+    <div class="sets">${x.sets.map((s,si)=>`<div class="set ${s.done?"done":""}"><span class="n">${si+1}</span>
+      <label>kg<input type="number" inputmode="decimal" step="0.5" id="l${di}_${si}" data-bind="drills.${di}.sets.${si}.load" value="${s.load??""}"></label>
+      <label>${d.dose.hold?"sec":"reps"}<input type="number" inputmode="numeric" id="r${di}_${si}" data-bind="drills.${di}.sets.${si}.reps" value="${s.reps??""}"></label>
+      <button data-act="set" data-d="${di}" data-s="${si}" aria-label="Set ${si+1} done">${s.done?"✓":"Done"}</button></div>`).join("")}</div>
+    <div class="row">${d.dose.hold?`<button class="sm" data-act="timer" data-sec="${d.dose.hold}" data-label="Hold">Start ${d.dose.hold} s hold</button>`:""}<button class="sm" data-act="timer" data-sec="${d.dose.rest}" data-label="Rest">Rest ${d.dose.rest} s</button></div>
+    ${drillCard(x.id,false).replace("<summary>"+esc(d.n),"<summary>How to do it")}</section>`; });
+  h+=`<section class="panel"><h3>After: Leahy test again</h3>
+   <div class="pair"><label>Left °<input type="number" inputmode="decimal" id="postL" data-bind="post.L" value="${dr.post.L??""}"></label><label>Right °<input type="number" inputmode="decimal" id="postR" data-bind="post.R" value="${dr.post.R??""}"></label></div>
+   <label>Notes<textarea id="notes" rows="2" data-bind="notes">${esc(dr.notes||"")}</textarea></label>
+   <button class="primary" data-act="finish">Finish and save</button><button class="ghost danger sm" data-act="discard">${ui.resetArm?"Tap again to discard":"Discard session"}</button></section>`;
+  if(ui.timer) h+=`<div class="timer" role="timer"><span>${esc(ui.timer.label)}</span><span class="num" id="tnum">${ui.timer.left}</span><button class="sm" data-act="timerstop">Stop</button></div>`;
+  return h;
+}
+function vAssess(){
+  const a=ui.form||(ui.form=Object.assign({},latest()||{},{date:today()}));
+  let h=`<header class="stack"><span class="eyebrow">Assessment</span><h1>Find the weak link</h1><p class="muted">Three parts. Film each test from the side at shoulder height, then read the angle off the photo. Warm up with a minute of arm circles. Repeat every 6 weeks.</p></header>`;
+  TESTS.forEach(t=>{ if(t.part){h+=`<h2>${t.part}</h2>`;return;}
+    h+=`<section class="panel"><div class="row between"><h3>${esc(t.n)}</h3>${t.target!=null?`<span class="tag">${t.lower?"Aim ≤ ":"Aim "}${t.target}${t.u}</span>`:""}</div>
+     <div class="pair"><label>Left ${t.u}<input type="number" inputmode="decimal" step="0.5" id="a_${t.k}L" data-form="${t.k}L" value="${a[t.k+"L"]??""}"></label><label>Right ${t.u}<input type="number" inputmode="decimal" step="0.5" id="a_${t.k}R" data-form="${t.k}R" value="${a[t.k+"R"]??""}"></label></div>
+     ${t.photo?`<div class="row"><button class="sm" data-act="photo" data-k="${t.k}" data-side="L" data-mode="${t.photo}">Measure left from photo</button><button class="sm" data-act="photo" data-k="${t.k}" data-side="R" data-mode="${t.photo}">Measure right from photo</button></div>`:""}
+     ${ui.photo&&ui.photo.k===t.k?photoTool(t):""}
+     <details><summary>How to test</summary><div><ol>${t.how.map(x=>`<li>${esc(x)}</li>`).join("")}</ol><p class="small muted">${esc(t.why)}</p></div></details></section>`; });
+  h+=`<section class="panel"><label>Close-grip bench press, best 8 reps in kg (optional, sets the strength guides)<input type="number" inputmode="decimal" id="bench" data-root="bench" value="${S.bench??""}"></label>
+   <button class="primary" data-act="saveassess">Save assessment and build program</button></section>`;
+  return h;
+}
+function photoTool(t){ const p=ui.photo; const steps=p.mode==3?["hip","shoulder","elbow"]:["elbow","wrist"];
+  return `<div class="stack"><input type="file" accept="image/*" id="photofile">
+   <p class="small">${p.img?(p.pts.length<steps.length?`Tap the <b>${steps[p.pts.length]}</b>.`:`Measured <b class="num">${p.angle}°</b> for the ${p.side==="L"?"left":"right"} side.`):"Choose a side-on photo of the end position."}</p>
+   <canvas id="pc" ${p.img?"":"hidden"}></canvas>
+   <div class="row">${p.angle!=null?`<button class="sm primary" data-act="photouse">Use ${p.angle}°</button>`:""}${p.pts.length?`<button class="sm" data-act="photoredo">Redo points</button>`:""}<button class="sm ghost" data-act="photoclose">Close</button></div></div>`; }
+function vProgram(){
+  const prog=buildProgram();
+  let h=`<header class="stack"><span class="eyebrow">Program</span><h1>Three phases, six weeks each</h1><p class="muted">One or two sessions a week, three to five drills. The drills are picked from your assessment and move from assisted to resisted as the phases advance.</p></header>
+  <section class="stack">${PHASES.map((p,i)=>`<div class="panel"><div class="row between"><h3>Phase ${i+1}. ${p.n}</h3>${i===S.phase?'<span class="tag lv">Current</span>':`<button class="sm" data-act="phase" data-v="${i}">Switch</button>`}</div><p class="small">${p.d}</p></div>`).join("")}</section>
+  <section class="panel"><h2>Your current session</h2>${prog.map(id=>drillCard(id)).join("")}</section>
+  <section class="stack"><h2>Drill matrix</h2><p class="small muted">Every drill sits on a line (the tissue) and a level (how much help or resistance). Assisted work builds how deep you can go. Resisted work makes that depth usable.</p>`;
+  Object.keys(LINE).forEach(t=>{ h+=`<div class="panel"><h3>${esc(TISSUE[t])}</h3>${[...new Set(LINE[t])].map(id=>drillCard(id)).join("")}</div>`; });
+  h+=`<div class="panel"><h3>Integration and structural balance</h3>${["i1","i2","s1","s4"].map(id=>drillCard(id)).join("")}</div></section>`;
+  return h;
+}
+function vProgress(){
+  const p=leahySeries(); let h=`<header class="stack"><span class="eyebrow">Progress</span><h1>Measured, session by session</h1></header>`;
+  if(p.length<2) h+=`<section class="panel"><p>Your Leahy angle for each side will be plotted here after two measurements. Look for change almost every session. If six weeks pass with none, change the program.</p></section>`;
+  else{ const W=600,H=220,m=34, lo=Math.min(...p.flatMap(x=>[x.L,x.R].filter(v=>v!=null)))-5, hi=180;
+    const X=i=>m+i*(W-m-12)/(p.length-1), Y=v=>H-24-(v-lo)/(hi-lo)*(H-40);
+    const path=k=>p.map((x,i)=>x[k]!=null?`${X(i).toFixed(1)},${Y(x[k]).toFixed(1)}`:null).filter(Boolean).join(" ");
+    let grid=""; for(let v=Math.ceil(lo/15)*15;v<=180;v+=15) grid+=`<line x1="${m}" x2="${W-12}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${m-6}" y="${Y(v)+4}" text-anchor="end">${v}°</text>`;
+    h+=`<section class="panel"><div class="row"><span class="tag lv">Left</span><span class="tag">Right</span></div><div style="overflow-x:auto"><svg class="chart" viewBox="0 0 ${W} ${H}" style="width:100%;min-width:320px">${grid}
+     <polyline points="${path("R")}" fill="none" stroke="var(--ink)" stroke-width="2"/><polyline points="${path("L")}" fill="none" stroke="var(--accent)" stroke-width="3"/>
+     <text x="${m}" y="${H-6}">${fmtDate(p[0].d)}</text><text x="${W-12}" y="${H-6}" text-anchor="end">${fmtDate(p[p.length-1].d)}</text></svg></div></section>`; }
+  h+=`<section class="stack"><h2>Sessions</h2>${S.sessions.length?S.sessions.slice().reverse().map(s=>{const ch=(k)=>s.pre[k]!=null&&s.post[k]!=null?(s.post[k]-s.pre[k]>=0?"+":"")+(s.post[k]-s.pre[k])+"°":"–";
+    return `<div class="panel"><div class="row between"><h3>${fmtDate(s.date)}</h3><span class="small num">L ${ch("L")} · R ${ch("R")} in session</span></div>
+     <ul class="small">${s.drills.map(x=>{const dn=x.sets.filter(q=>q.done);return `<li>${esc(D[x.id]?.n||x.id)}: ${dn.length?dn.map(q=>(q.load?q.load+" kg x ":"")+(q.reps||"")).join(", "):"skipped"}</li>`}).join("")}</ul>${s.notes?`<p class="small muted">${esc(s.notes)}</p>`:""}</div>`}).join(""):`<p class="muted">No sessions logged yet.</p>`}</section>
+  <section class="stack"><h2>Assessments</h2>${S.assess.length?`<div style="overflow-x:auto"><table style="border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums" class="small"><tr><th style="text-align:left;padding:4px">Date</th>${["leahy","active","passive","lat","er"].map(k=>`<th style="text-align:right;padding:4px">${k}</th>`).join("")}</tr>${S.assess.map(a=>`<tr><td style="padding:4px;border-top:1px solid var(--line)">${fmtDate(a.date)}</td>${["leahy","active","passive","lat","er"].map(k=>`<td style="text-align:right;padding:4px;border-top:1px solid var(--line)">${a[k+"L"]??"–"} / ${a[k+"R"]??"–"}</td>`).join("")}</tr>`).join("")}</table></div>`:`<p class="muted">None yet.</p>`}</section>
+  <section class="panel"><p class="small muted">${ref?"Your log is saved to your account and follows you across devices.":"Your log is saved in this browser."}</p><button class="ghost danger sm" data-act="reset">${ui.resetArm?"Tap again to erase everything":"Erase all data"}</button></section>`;
+  return h;
+}
+function vMethod(){ return `<header class="stack"><span class="eyebrow">Method</span><h1>Why the app works this way</h1><p class="muted">Built on the approach coach Matt Smith teaches publicly. This is an independent tool and does not contain his paid course.</p></header>
+ <section class="panel"><h3>1. Rotation is half of overhead range</h3><p>Lats, pec major, subscapularis and teres major all turn the arm inward. They are stretched by turning it out. Every test and stretch here pairs lifting the arm with external rotation: palms-up stick grips, thumbs back, bands pressing the wrists apart.</p></section>
+ <section class="panel"><h3>2. Assess, then train only the weak link</h3><p>The flexibility ladder ranks what restricts you. You train the shortest rung with three to five drills. Everything else is left alone until it becomes the limiter.</p></section>
+ <section class="panel"><h3>3. Assisted to resisted</h3><p>Heavily assisted: body weight and gravity push you in. Assisted: a small weight pulls you deeper. Resisted: you lift out of the stretch. Heavily resisted: you lift load at end range. A session stacks them in that order.</p></section>
+ <section class="panel"><h3>4. Load where it counts</h3><p>Strength drills are heaviest where the lifting muscle is shortest and the stretched muscle is longest. That is why the raises are done lying face down and the holds are at the top.</p></section>
+ <section class="panel"><h3>5. Shoulder blade strength</h3><p>The arm only gets overhead if the shoulder blade rotates up with it. Lower traps, external rotators and rhomboids are trained every session as structural balance work.</p></section>
+ <section class="panel"><h3>6. Less often, measured every time</h3><p>One or two sessions a week, at least an hour in total. Loaded stretching is fatiguing and the gain comes during recovery. Test before and after each session. No measurable change in six weeks means the program is wrong, so re-assess.</p></section>
+ <section class="panel"><h3>What comes from where</h3><p class="small">From Matt Smith's public material: the principles above, the test names (Leahy stick flexion, active and passive flexion, lat length, pec major length, external rotation length), the three-part assessment, the equipment list, and the frequency. The exact drill list, sets, reps, tempos and the three six-week phases are this app's own choices that follow those principles, because his shoulder module's contents are not public. His videos are the best place to check your technique.</p>
+ <ul class="small">${SOURCES.map(s=>`<li><a href="${s[1]}" target="_blank" rel="noopener" style="color:var(--accent)">${esc(s[0])}</a></li>`).join("")}</ul></section>
+ <section class="panel"><h3>Safety</h3><p class="small">A strong stretch is expected. Sharp, pinching or nerve-like pain is not: stop and back off. This is training guidance, not medical advice. See a physiotherapist for an injured or painful shoulder.</p></section>`; }
+
+/* ---------- render + events ---------- */
+const TABS=[["today","Today"],["assess","Assess"],["program","Program"],["progress","Progress"],["method","Method"]];
+function render(keepScroll){
+  const y=window.scrollY;
+  $("#tabs").innerHTML=TABS.map(([k,l])=>`<button data-act="tab" data-v="${k}" aria-current="${tab===k}">${l}</button>`).join("");
+  $("#app").innerHTML=({today:vToday,assess:vAssess,program:vProgram,progress:vProgress,method:vMethod})[tab]();
+  if(ui.photo&&ui.photo.img) drawPhoto();
+  window.scrollTo(0,keepScroll?y:0);
+}
+function setPath(obj,path,val){const p=path.split(".");let o=obj;for(let i=0;i<p.length-1;i++)o=o[p[i]];o[p[p.length-1]]=val;}
+const numOrNull=v=>v===""?null:+v;
+document.addEventListener("input",e=>{ const t=e.target;
+  if(t.dataset.bind&&S.draft){ setPath(S.draft,t.dataset.bind,t.type==="number"?numOrNull(t.value):t.value); save(); }
+  else if(t.dataset.form){ ui.form[t.dataset.form]=numOrNull(t.value); }
+  else if(t.dataset.root){ S[t.dataset.root]=numOrNull(t.value); save(); } });
+document.addEventListener("change",e=>{ if(e.target.id==="photofile"&&e.target.files[0]){ const img=new Image(); img.onload=()=>{ui.photo.img=img;ui.photo.pts=[];ui.photo.angle=null;render(true);}; img.src=URL.createObjectURL(e.target.files[0]); } });
+document.addEventListener("click",e=>{ const b=e.target.closest("[data-act]");
+  if(e.target.id==="pc"){ photoTap(e); return; }
+  if(!b) return; const a=b.dataset.act; if(a!=="reset"&&a!=="discard") ui.resetArm=false;
+  if(a==="tab"){ tab=b.dataset.v; ui.photo=null; if(tab!=="assess") ui.form=null; render(); }
+  else if(a==="start"){ S.draft={date:today(),pre:{L:null,R:null},post:{L:null,R:null},notes:"",drills:buildProgram().map(id=>{const sg=suggestion(id),d=D[id].dose;return {id,sets:Array.from({length:d.sets},()=>({load:sg?sg.load||null:null,reps:d.hold||d.reps,done:false}))};})};
+    if(!S.phaseStart) S.phaseStart=today(); save(); wake(); render(); }
+  else if(a==="set"){ const s=S.draft.drills[b.dataset.d].sets[b.dataset.s]; s.done=!s.done; save(); if(s.done) startTimer(D[S.draft.drills[b.dataset.d].id].dose.rest,"Rest"); render(true); }
+  else if(a==="timer"){ startTimer(+b.dataset.sec,b.dataset.label); render(true); }
+  else if(a==="timerstop"){ stopTimer(); render(true); }
+  else if(a==="finish"){ S.sessions.push(S.draft); S.draft=null; stopTimer(); save(); tab="progress"; render(); }
+  else if(a==="discard"){ if(ui.resetArm){S.draft=null;ui.resetArm=false;stopTimer();save();render();} else {ui.resetArm=true;render(true);} }
+  else if(a==="phase"){ S.phase=+b.dataset.v; S.phaseStart=today(); save(); render(true); }
+  else if(a==="saveassess"){ const f=Object.assign({},ui.form,{date:today()}); const i=S.assess.findIndex(x=>x.date===f.date); if(i>=0) S.assess[i]=f; else S.assess.push(f); ui.form=null; ui.photo=null; save(); tab="today"; render(); }
+  else if(a==="photo"){ ui.photo={k:b.dataset.k,side:b.dataset.side,mode:+b.dataset.mode,img:null,pts:[],angle:null}; render(true); }
+  else if(a==="photoredo"){ ui.photo.pts=[]; ui.photo.angle=null; render(true); }
+  else if(a==="photoclose"){ ui.photo=null; render(true); }
+  else if(a==="photouse"){ ui.form[ui.photo.k+ui.photo.side]=ui.photo.angle; ui.photo=null; render(true); }
+  else if(a==="reset"){ if(ui.resetArm){ S={ts:0,bench:null,assess:[],phase:0,phaseStart:null,sessions:[],draft:null}; ui.resetArm=false; save(); tab="today"; render(); } else { ui.resetArm=true; render(true); } }
+});
+/* photo angle tool */
+function drawPhoto(){ const c=$("#pc"), p=ui.photo; if(!c) return; const w=Math.min(600,c.parentElement.clientWidth), sc=w/p.img.width; c.width=w; c.height=p.img.height*sc;
+  const g=c.getContext("2d"); g.drawImage(p.img,0,0,c.width,c.height); g.lineWidth=3; g.strokeStyle="#ffd23f"; g.fillStyle="#ffd23f";
+  const P=p.pts.map(q=>[q[0]*c.width,q[1]*c.height]);
+  if(P.length>1){ g.beginPath(); g.moveTo(...P[0]); P.slice(1).forEach(q=>g.lineTo(...q)); g.stroke(); }
+  if(p.mode===2&&P.length){ g.setLineDash([6,6]); g.beginPath(); g.moveTo(...P[0]); g.lineTo(P[0][0],P[0][1]-c.height*.3); g.stroke(); g.setLineDash([]); }
+  P.forEach(q=>{g.beginPath();g.arc(q[0],q[1],7,0,7);g.fill();}); }
+function photoTap(e){ const p=ui.photo, c=e.target; if(!p||p.pts.length>=p.mode) return; const r=c.getBoundingClientRect();
+  p.pts.push([(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height]);
+  if(p.pts.length===p.mode){ const P=p.pts.map(q=>[q[0]*c.width,q[1]*c.height]); p.angle=p.mode===3?angle3(P[0],P[1],P[2]):angleVert(P[0],P[1]); }
+  render(true); }
+function angle3(a,b,c){ const v1=[a[0]-b[0],a[1]-b[1]],v2=[c[0]-b[0],c[1]-b[1]]; const cos=(v1[0]*v2[0]+v1[1]*v2[1])/(Math.hypot(...v1)*Math.hypot(...v2)); return Math.round(Math.acos(Math.max(-1,Math.min(1,cos)))*180/Math.PI); }
+function angleVert(a,b){ return Math.round(Math.abs(Math.atan2(b[0]-a[0],a[1]-b[1]))*180/Math.PI); }
+/* timer */
+let tInt=null, actx=null;
+function beep(f){ try{ actx=actx||new (window.AudioContext||window.webkitAudioContext)(); const o=actx.createOscillator(),g=actx.createGain(); o.frequency.value=f; o.connect(g); g.connect(actx.destination); g.gain.setValueAtTime(.2,actx.currentTime); g.gain.exponentialRampToValueAtTime(.001,actx.currentTime+.35); o.start(); o.stop(actx.currentTime+.35);}catch(e){} }
+function startTimer(sec,label){ stopTimer(); const end=Date.now()+sec*1000; ui.timer={label,left:sec}; beep(660);
+  tInt=setInterval(()=>{ const left=Math.max(0,Math.ceil((end-Date.now())/1000)); ui.timer.left=left; const n=$("#tnum"); if(n) n.textContent=left;
+    if(left<=3&&left>0) beep(660); if(left===0){ beep(990); stopTimer(); render(true); } },250); }
+function stopTimer(){ clearInterval(tInt); tInt=null; ui.timer=null; }
+async function wake(){ try{ await navigator.wakeLock.request("screen"); }catch(e){} }
+render(); initSync();
+</script>
