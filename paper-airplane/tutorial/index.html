@@ -549,8 +549,12 @@ const ANIMS = [
  { // 3: fold the fin up
    az:-0.5, el:0.5, dur:4, build:t=>plane({fin:90*seg(t,0.15,0.75)}) },
  { // 4: splay
-   az:-0.05, el:1.45, dur:4, build:t=>{ const s=10*seg(t,0.15,0.7); const o=plane({fin:90,splay:s});
-     o.push({pts:[[209,-10,72],[209,96,72]],kind:'ghost'}); return o; }},
+   az:2.45, el:0.62, dur:5, build:t=>{ const s=10*seg(t,0.2,0.7); const o=plane({fin:90,splay:s});
+     o.push({pts:[[209,0,0],[209,76,0],[209,76,70],[209,0,70]],kind:'ghostpoly'});
+     const arc=[]; for(let k=0;k<=12;k++){const a=s*k/12*Math.PI/180; arc.push([209+76*Math.sin(a),76*Math.cos(a),0.5]);}
+     if(s>0.3){ o.push({pts:arc,kind:'arc'}); o.push({pts:[[209+76*Math.sin(s*Math.PI/180)+6,80,0]],kind:'label',text:Math.round(s)+'°'}); }
+     o.push({pts:[[209,-6,74]],kind:'label',text:'front of fin stays put',small:true});
+     return o; }},
  { // 5: half-flap
    az:-0.95, el:0.32, dur:4, build:t=>plane({fin:90,splay:10,tab:12*seg(t,0.2,0.7)}) },
  { // 6: clip
@@ -582,7 +586,8 @@ function makeAnim(i){
     const ox=(W-(mx[0]-mn[0])*sc)/2-mn[0]*sc, oy=(H-(mx[1]-mn[1])*sc)/2-mn[1]*sc;
     const C={paper:css('--paper'),back:css('--paper-back'),ink:css('--ink'),roll:css('--roll'),tab:css('--tab'),fold:css('--fold'),clip:css('--clip'),ink2:css('--ink-2'),finger:css('--finger')};
     const items=A.build(t).map(P=>{const v=P.pts.map(view); return {...P,v,d:v.reduce((s,q)=>s+q[2],0)/v.length};});
-    const flat=items.filter(P=>P.kind!=='line'&&P.kind!=='pencil'&&P.kind!=='dot'&&P.kind!=='ghost'&&P.kind!=='clip').sort((a,b)=>b.d-a.d);
+    const OVER=['line','pencil','dot','ghost','clip','ghostpoly','arc','label'];
+    const flat=items.filter(P=>!OVER.includes(P.kind)).sort((a,b)=>b.d-a.d);
     const S=q=>[ox+q[0]*sc, oy+q[1]*sc];
     for(const P of flat){
       g.beginPath(); P.v.forEach((q,j)=>{const s=S(q); j?g.lineTo(s[0],s[1]):g.moveTo(s[0],s[1]);}); g.closePath();
@@ -595,6 +600,9 @@ function makeAnim(i){
       if(P.kind==='line'||P.kind==='ghost'){ g.beginPath(); const a=S(P.v[0]), b=S(P.v[1]); g.moveTo(a[0],a[1]); g.lineTo(b[0],b[1]);
         g.setLineDash(P.kind==='line'?[7,5]:[3,3]); g.strokeStyle=P.kind==='line'?C.fold:C.ink2; g.lineWidth=P.kind==='line'?1.8:1; g.stroke(); g.setLineDash([]); }
       else if(P.kind==='pencil'||P.kind==='dot'){ const a=S(P.v[0]); g.beginPath(); g.arc(a[0],a[1],P.kind==='dot'?5:4,0,7); g.fillStyle=C.fold; g.fill(); }
+      else if(P.kind==='ghostpoly'||P.kind==='arc'){ g.beginPath(); P.v.forEach((q,j)=>{const s=S(q); j?g.lineTo(s[0],s[1]):g.moveTo(s[0],s[1]);}); if(P.kind==='ghostpoly') g.closePath();
+        g.setLineDash(P.kind==='ghostpoly'?[4,4]:[]); g.strokeStyle=P.kind==='arc'?C.fold:C.ink2; g.lineWidth=P.kind==='arc'?2.5:1.2; g.stroke(); g.setLineDash([]); }
+      else if(P.kind==='label'){ const a=S(P.v[0]); g.font=(P.small?'12px ':'600 15px ')+getComputedStyle(document.body).fontFamily; g.fillStyle=P.small?C.ink2:C.fold; g.textAlign='center'; g.fillText(P.text,a[0],a[1]); }
       else if(P.kind==='clip'){ g.beginPath(); P.v.forEach((q,j)=>{const s=S(q); j?g.lineTo(s[0],s[1]):g.moveTo(s[0],s[1]);}); g.closePath(); g.strokeStyle=C.clip; g.lineWidth=2.4; g.lineJoin='round'; g.stroke(); }
     }
   }
