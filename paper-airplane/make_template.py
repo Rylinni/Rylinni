@@ -34,11 +34,12 @@ def line(x0, y0, x1, y1, style, lw=1.6, color=ORANGE):
 
 # ---- spine band: 7 rolls, mountain folds -------------------------------------
 step = ROLL_BAND / N_ROLLS
-ax.add_patch(Rectangle((0, 0), W, ROLL_BAND, color="#eef2ef", lw=0, zorder=0))
+# no background fill: printers leave an unprinted ~1/4 in border, and a fill makes it show as a frame
 for k in range(1, N_ROLLS + 1):
     y = k * step
     line(0.3, y, W - 0.3, y, MOUNTAIN)
     ax.text(0.42, y - 0.07, f"roll {k}", fontsize=8, color=ORANGE, va="bottom")
+ax.text(WING - 0.12, ROLL_BAND - 0.07, "5½ in from top edge", fontsize=7.5, color=GREY, ha="right", va="bottom")
 ax.text(WING / 2, 0.42, "FRONT EDGE  ·  step 2: roll this edge UNDER, 7 times, one line at a time",
         ha="center", fontsize=11, weight="bold", **T)
 ax.text(WING / 2, 0.62, "all 7 rolls end exactly on the line marked “roll 7” (5½ in from this edge)",
@@ -49,25 +50,26 @@ line(WING, 0.3, WING, H - 0.3, VALLEY, lw=1.8)
 ax.text(WING + FIN / 2, ROLL_BAND + 1.05, "FIN", ha="center", fontsize=22, weight="bold", **T)
 ax.text(WING + FIN / 2, ROLL_BAND + 1.45, "step 3: fold UP 90°\nalong the dashed line",
         ha="center", va="top", fontsize=8.5, color=GREY, linespacing=1.3)
+ax.text(WING + 0.1, 0.95, "2¾ in from\nright edge", fontsize=7.5, color=GREY, va="top", linespacing=1.2)
 ax.text(WING + FIN / 2, ROLL_BAND + 2.15, "step 4: swing its back\nedge out ½ in (10°)",
         ha="center", va="top", fontsize=8.5, color=GREY, linespacing=1.3)
 
 # ---- half-flap: valley, left half of the trailing edge ------------------------
-ax.add_patch(Rectangle((0, H - TAB_D), TAB_L, TAB_D, color=FILL, lw=0, zorder=0))
+ax.add_patch(Rectangle((0.3, H - TAB_D), TAB_L - 0.3, TAB_D - 0.3, color=FILL, lw=0, zorder=0))
 line(0.3, H - TAB_D, TAB_L, H - TAB_D, VALLEY, lw=1.8)
 line(TAB_L, H - TAB_D, TAB_L, H - 0.3, (0, (2, 2)), lw=1, color=GREY)
-ax.text(TAB_L / 2 + 0.15, H - TAB_D / 2 + 0.05, "step 5: half-flap, bend UP about 10° (gentle)",
+ax.text(TAB_L / 2 + 0.15, H - TAB_D + 0.17, "step 5: half-flap, bend UP about 10° (gentle)",
         ha="center", va="center", fontsize=8.5, **T)
-ax.text(TAB_L + 0.12, H - TAB_D / 2 + 0.05, "← flap stops here, rest stays flat",
+ax.text(TAB_L + 0.12, H - TAB_D + 0.17, "← flap stops 4⅛ in from left edge; ⅝ in up from bottom edge",
         va="center", fontsize=8, color=GREY)
 
 # ---- wing label, clip, balance ------------------------------------------------
 ax.text(5.45, ROLL_BAND + 1.3, "WING  ·  this side up", ha="center", fontsize=16,
         weight="bold", **T)
-ax.annotate("step 6: paper clip on this corner, over the rolled spine", xy=(0.27, ROLL_BAND + 0.3),
-            xytext=(0.55, ROLL_BAND + 0.62), fontsize=8.5, color=INK, va="center",
+ax.annotate("step 6: paper clip on the far-left corner, over the rolled spine", xy=(0.55, ROLL_BAND + 0.3),
+            xytext=(0.8, ROLL_BAND + 0.62), fontsize=8.5, color=INK, va="center",
             arrowprops=dict(arrowstyle="->", color=ORANGE, lw=1.4))
-ax.add_patch(Rectangle((0.02, ROLL_BAND - 0.15), 0.22, 0.75, fill=False, ec=GREY, lw=1.2,
+ax.add_patch(Rectangle((0.3, ROLL_BAND + 0.06), 0.22, 0.7, fill=False, ec=GREY, lw=1.2,
                        linestyle=(0, (2, 2))))
 r = 0.12
 ax.plot([CG_X - 0.22, CG_X + 0.22], [CG_Y, CG_Y], color=ORANGE, lw=1.2)
