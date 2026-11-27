@@ -105,13 +105,13 @@ a{color:var(--accent)}
 
   <section class="card" aria-labelledby="sim-h">
     <div class="controls">
-      <button type="button" id="m-spiral" aria-pressed="true">Spiral glide · 10 m drop</button>
-      <button type="button" id="m-hand" aria-pressed="false">Hand toss · 1.8 m</button>
+      <button type="button" id="m-spiral" aria-pressed="true">Spiral glide · 33 ft drop</button>
+      <button type="button" id="m-hand" aria-pressed="false">Hand toss · 6 ft</button>
       <button type="button" id="m-loop" aria-pressed="false">Hard throw · loop</button>
       <button type="button" id="m-play">Pause</button>
     </div>
     <div class="viewer"><canvas id="cv" aria-label="3D replay of the simulated flight path. Drag to rotate."></canvas><div class="hud" id="hud"></div></div>
-    <div class="controls"><p class="mode-note" id="mode-note"></p><span class="small">Drag to orbit · plane drawn 4× actual size · 1 m grid</span></div>
+    <div class="controls"><p class="mode-note" id="mode-note"></p><span class="small">Drag to orbit · plane drawn 4× actual size · grid squares 3.3 ft</span></div>
     <h2 id="sim-h" hidden>Simulated flights</h2>
     <div class="stats" id="stats"></div>
   </section>
@@ -120,10 +120,10 @@ a{color:var(--accent)}
     <div class="eyebrow">How it works</div>
     <h2 id="why-h">Four lopsided parts, each cancelling another</h2>
     <div class="grid2">
-      <div class="feat"><span class="k">1 · Rolled nose</span><p>The front edge is rolled over seven times into an 8-layer spine. That puts 74% of the paper's weight in the front 20 mm, which moves the balance point to 23% of the chord, just ahead of where a flat wing's lift acts. That is what stops it tumbling.</p></div>
-      <div class="feat"><span class="k">2 · One fin, right end</span><p>A 70 mm wall folded straight up at the right tip is the only vertical surface. It is the weathervane, and because it sits off to one side it also bends the flight into a gentle right turn. The fin's back edge is splayed 10° outward: that splay is the steering dial.</p></div>
-      <div class="feat"><span class="k">3 · Clip, left end</span><p>The fin drags the centre of mass to the right. A paper clip at the far left front corner pulls it back, so the bank settles at about 20° instead of rolling over. Without the clip the model drops into a 0.45 m corkscrew dive.</p></div>
-      <div class="feat"><span class="k">4 · Half a flap</span><p>A 15 mm tab bent up 10° along only the left half of the trailing edge does two jobs at once: it trims pitch (no tab means a nosedive) and it lifts the left side slightly less, which balances the roll the fin creates.</p></div>
+      <div class="feat"><span class="k">1 · Rolled nose</span><p>The front edge is rolled over seven times into an 8-layer spine. That puts 74% of the paper's weight in the front ¾ in, which moves the balance point to 23% of the chord, just ahead of where a flat wing's lift acts. That is what stops it tumbling.</p></div>
+      <div class="feat"><span class="k">2 · One fin, right end</span><p>A 2¾ in wall folded straight up at the right tip is the only vertical surface. It is the weathervane, and because it sits off to one side it also bends the flight into a gentle right turn. The fin's back edge is splayed 10° outward: that splay is the steering dial.</p></div>
+      <div class="feat"><span class="k">3 · Clip, left end</span><p>The fin drags the centre of mass to the right. A paper clip at the far left front corner pulls it back, so the bank settles at about 20° instead of rolling over. Without the clip the model drops into a corkscrew dive only 1½ ft across.</p></div>
+      <div class="feat"><span class="k">4 · Half a flap</span><p>A ⅝ in tab bent up 10° along only the left half of the trailing edge does two jobs at once: it trims pitch (no tab means a nosedive) and it lifts the left side slightly less, which balances the roll the fin creates.</p></div>
     </div>
   </section>
 
@@ -134,7 +134,7 @@ a{color:var(--accent)}
     <div class="grid2">
       <div style="display:grid;gap:8px;min-width:0">
         <h3>24 random throws, one outcome</h3>
-        <p class="small">Launch speed 2–7 m/s, nose −25° to +25°, bank −30° to +30°, plus random spin. Every throw settles into the same right bank of about 20°.</p>
+        <p class="small">Launch speed 4–16 mph, nose −25° to +25°, bank −30° to +30°, plus random spin. Every throw settles into the same right bank of about 20°.</p>
         <svg class="chart" id="ch-mc" viewBox="0 0 480 280" role="img" aria-label="Bank angle against time for 24 random throws, all converging to about 20 degrees right bank"></svg>
       </div>
       <div style="display:grid;gap:8px;min-width:0">
@@ -149,7 +149,7 @@ a{color:var(--accent)}
       </div>
       <div style="display:grid;gap:8px;min-width:0">
         <h3>Remove any one part and it fails</h3>
-        <div class="tbl"><table id="abl"><thead><tr><th>Model</th><th>Path (top view)</th><th>Air time from 10 m</th><th>Result</th></tr></thead><tbody></tbody></table></div>
+        <div class="tbl"><table id="abl"><thead><tr><th>Model</th><th>Path (top view)</th><th>Air time from 33 ft</th><th>Result</th></tr></thead><tbody></tbody></table></div>
       </div>
     </div>
     <p class="small">Model limits: strip theory ignores some 3D flow effects on very stubby wings, and real paper flexes and gets crumpled. Expect the real plane to need the small trim adjustments in the troubleshooting table, the same as any paper glider.</p>
@@ -179,7 +179,7 @@ a{color:var(--accent)}
       <span><svg width="20" height="12"><rect x="1" y="1" width="18" height="10" fill="var(--roll)" stroke="var(--ink)"/></svg>rolled spine</span>
       <span><svg width="20" height="12"><rect x="1" y="1" width="18" height="10" fill="var(--tab)" fill-opacity=".25" stroke="var(--tab)"/></svg>tab</span>
     </div>
-    <p class="small">You need: 1 sheet of 8.5 × 11 in (216 × 279 mm) copy paper, 20 lb / 75 gsm. One standard small paper clip (about 0.5 g). A ruler and pencil help.</p>
+    <p class="small">You need: 1 sheet of 8½ × 11 in copy paper (20 lb). One standard small paper clip. A ruler marked in 1/16 in and a pencil.</p>
     <div class="steps" id="steps"></div>
   </section>
 
@@ -187,8 +187,8 @@ a{color:var(--accent)}
     <div class="eyebrow">Flying</div>
     <h2 id="fly-h">Two throws, two flight modes</h2>
     <div class="grid2">
-      <div class="feat"><span class="k">Glide · gentle push</span><p>Hold the spine between thumb and finger just behind the clip side of centre. Push it forward level at a brisk walking pace (about 4 m/s). Simulated: 2.6 s from shoulder height, a 6.6 m right-curving glide. From a stairwell or balcony it keeps circling at about 2 m radius.</p></div>
-      <div class="feat"><span class="k">Loop · hard flick</span><p>Throw it hard (about 7–8 m/s) aimed 20–30° up. It climbs about 1.5 m, goes over the top inverted, pulls through a full loop, then drops back into the same right-hand glide. Simulated: 350° of pitch rotation, 3.7 s in the air.</p></div>
+      <div class="feat"><span class="k">Glide · gentle push</span><p>Hold the spine between thumb and finger just behind the clip side of centre. Push it forward level at a brisk pace (about 9 mph). Simulated: 2.6 s from shoulder height, a 22 ft right-curving glide. From a stairwell or balcony it keeps circling at about 7 ft radius.</p></div>
+      <div class="feat"><span class="k">Loop · hard flick</span><p>Throw it hard (about 16–18 mph) aimed 20–30° up. It climbs about 5 ft, goes over the top inverted, pulls through a full loop, then drops back into the same right-hand glide. Simulated: 350° of pitch rotation, 3.7 s in the air.</p></div>
     </div>
     <h3>Troubleshooting</h3>
     <div class="tbl"><table class="trouble"><thead><tr><th>It does this</th><th>Fix</th></tr></thead><tbody>
@@ -213,6 +213,7 @@ const D = R.design;
 const tip = document.getElementById('tip');
 function showTip(e, html){ tip.innerHTML = html; tip.hidden = false; const x = Math.min(e.clientX+14, innerWidth-270); tip.style.left = x+'px'; tip.style.top = (e.clientY+14)+'px'; }
 function hideTip(){ tip.hidden = true; }
+const FT = 3.28084, MPH = 2.23694;
 const fmt = (v,d=1)=> (v==null? '–' : Number(v).toFixed(d));
 
 /* ---------- plane geometry in body frame (m, CG at origin) ---------- */
@@ -233,9 +234,9 @@ const POLYS = [
 /* ---------- 3D viewer ---------- */
 const cv = document.getElementById('cv'), ctx = cv.getContext('2d'), hud = document.getElementById('hud');
 const MODES = {
-  spiral:{key:'spiral', note:'Released level at 3.5 m/s from 10 m. Within two seconds it settles into a 20° right bank and circles down at 0.88 m/s sink, 2.1 m radius, for 11.8 s.'},
-  hand:{key:'hand', note:'A level push at 4 m/s from shoulder height. It glides 6.6 m, curving gently right, and lands after 2.6 s.'},
-  loop:{key:'loop', note:'Thrown at 7.5 m/s, 25° nose up. It climbs to 3.3 m, flies a full inverted loop, then recovers into the right-hand glide and lands 3.7 s later.'},
+  spiral:{key:'spiral', note:'Released level at 8 mph from 33 ft. Within two seconds it settles into a 20° right bank and circles down at 2.9 ft/s, on a 7 ft radius, for 11.8 s.'},
+  hand:{key:'hand', note:'A level push at 9 mph from shoulder height (6 ft). It glides 22 ft, curving gently right, and lands after 2.6 s.'},
+  loop:{key:'loop', note:'Thrown at 17 mph, 25° nose up. It climbs to 11 ft, flies a full inverted loop, then recovers into the right-hand glide and lands 3.7 s later.'},
 };
 let mode = 'spiral', traj, t0 = performance.now(), playing = true, pausedAt = 0;
 let yaw = -0.9, pitch = 0.42, dist = 9, center = [0,0,0];
@@ -250,11 +251,11 @@ function setMode(m){
   const s = R.flights[MODES[m].key].stats;
   const st = [
     [fmt(s.time,1)+' s','time in the air'],
-    [m==='spiral'? fmt(s.radius,1)+' m' : fmt(s.dist,1)+' m', m==='spiral'?'steady turn radius':'distance from launch'],
+    [m==='spiral'? fmt(s.radius*FT,0)+' ft' : fmt(s.dist*FT,0)+' ft', m==='spiral'?'steady turn radius':'distance from launch'],
     [fmt(s.glide,1)+' : 1','glide ratio (settled)'],
-    [fmt(s.sink,2)+' m/s','sink rate (settled)'],
+    [fmt(s.sink*FT,1)+' ft/s','sink rate (settled)'],
     [fmt(s.roll,0)+'° right','settled bank angle'],
-    [D.mass_g.toFixed(1)+' g','all-up weight'],
+    [(D.mass_g/28.35).toFixed(2)+' oz','all-up weight'],
   ];
   document.getElementById('stats').innerHTML = st.map(([a,b])=>`<div class="stat"><b>${a}</b><span>${b}</span></div>`).join('');
   t0 = performance.now(); pausedAt = 0;
@@ -323,7 +324,7 @@ function draw(now){
     ctx.globalAlpha = P.k==='tab'? 0.85 : 1; ctx.fill(); ctx.globalAlpha=1;
     ctx.strokeStyle=col.ink; ctx.lineWidth=1.2; ctx.stroke();
   }
-  hud.innerHTML = `t ${f[0].toFixed(2)} s<br>height ${f[3].toFixed(2)} m<br>speed ${f[15].toFixed(1)} m/s<br>bank ${f[13].toFixed(0)}°  pitch ${f[14].toFixed(0)}°`;
+  hud.innerHTML = `t ${f[0].toFixed(2)} s<br>height ${(f[3]*FT).toFixed(1)} ft<br>speed ${(f[15]*MPH).toFixed(1)} mph<br>bank ${f[13].toFixed(0)}°  pitch ${f[14].toFixed(0)}°`;
   requestAnimationFrame(draw);
 }
 setMode('spiral'); requestAnimationFrame(draw);
@@ -350,21 +351,21 @@ function axes(svg, xs, ys, xt, yt, xl, yl){
     const d=m.roll.filter(p=>p[0]<=12).map((p,j)=>(j?'L':'M')+X(p[0]).toFixed(1)+' '+Y(Math.max(-60,Math.min(60,p[1]))).toFixed(1)).join(' ');
     const pth=el('path',{d,fill:'none',stroke:css('--series'),'stroke-width':1.2,'stroke-opacity':0.55},svg);
     const hit=el('path',{d,fill:'none',stroke:'transparent','stroke-width':10},svg);
-    hit.addEventListener('pointermove',e=>{pth.setAttribute('stroke-opacity',1);pth.setAttribute('stroke-width',2.5);showTip(e,`Throw ${k+1}<br>${m.launch.speed} m/s, nose ${m.launch.pitch}°, bank ${m.launch.roll}°<br>settled bank ${fmt(m.stats.roll,0)}°`);});
+    hit.addEventListener('pointermove',e=>{pth.setAttribute('stroke-opacity',1);pth.setAttribute('stroke-width',2.5);showTip(e,`Throw ${k+1}<br>${(m.launch.speed*MPH).toFixed(1)} mph, nose ${m.launch.pitch}°, bank ${m.launch.roll}°<br>settled bank ${fmt(m.stats.roll,0)}°`);});
     hit.addEventListener('pointerleave',()=>{pth.setAttribute('stroke-opacity',0.55);pth.setAttribute('stroke-width',1.2);hideTip();});
   });
 }
 // slant
 {
-  const svg=document.getElementById('ch-slant'); const {X,Y}=axes(svg,[-12,22],[0,3.5],[-10,-5,0,5,10,15,20],[0,1,2,3],'fin splay (° outward)','turn radius (m)');
-  const pts=R.slant_sweep.map(s=>({x:s.fin_slant,y:s.radius,ok:s.roll_std<3 && s.glide>1.5,s}));
+  const svg=document.getElementById('ch-slant'); const {X,Y}=axes(svg,[-12,22],[0,12],[-10,-5,0,5,10,15,20],[0,3,6,9,12],'fin splay (° outward)','turn radius (ft)');
+  const pts=R.slant_sweep.map(s=>({x:s.fin_slant,y:s.radius*FT,ok:s.roll_std<3 && s.glide>1.5,s}));
   el('path',{d:pts.filter(p=>p.ok).map((p,j)=>(j?'L':'M')+X(p.x)+' '+Y(p.y)).join(' '),fill:'none',stroke:css('--series'),'stroke-width':2},svg);
   for(const p of pts){
-    const cx=X(p.x), cy=Y(Math.min(3.5,p.y));
+    const cx=X(p.x), cy=Y(Math.min(12,p.y));
     if(p.x===10) el('text',{x:cx,y:cy-12,'text-anchor':'middle',style:'fill:var(--ink)'},svg,'as built');
     el('circle',{cx,cy,r:5,fill:p.ok?css('--series'):css('--paper'),stroke:css('--series'),'stroke-width':2},svg);
     const h=el('circle',{cx,cy,r:14,fill:'transparent'},svg);
-    h.addEventListener('pointermove',e=>showTip(e,`Splay ${p.x}°<br>${p.ok?`radius ${fmt(p.s.radius,2)} m<br>glide ${fmt(p.s.glide,1)} : 1<br>sink ${fmt(p.s.sink,2)} m/s`:`spiral dive, glide ${fmt(p.s.glide,1)} : 1`}`));
+    h.addEventListener('pointermove',e=>showTip(e,`Splay ${p.x}°<br>${p.ok?`radius ${fmt(p.s.radius*FT,1)} ft<br>glide ${fmt(p.s.glide,1)} : 1<br>sink ${fmt(p.s.sink*FT,1)} ft/s`:`spiral dive, glide ${fmt(p.s.glide,1)} : 1`}`));
     h.addEventListener('pointerleave',hideTip);
   }
 }
@@ -379,7 +380,7 @@ function axes(svg, xs, ys, xt, yt, xl, yl){
     const cx=X(p.x), cy=Y(Math.max(-90,p.y));
     el('circle',{cx,cy,r:5,fill:p.ok?css('--series'):css('--paper'),stroke:css('--series'),'stroke-width':2},svg);
     const h=el('circle',{cx,cy,r:14,fill:'transparent'},svg);
-    const lab = p.x===0 ? 'nosedive, crashes in 1.7 s' : p.ok ? `bank ${fmt(p.y,0)}°, radius ${fmt(p.s.radius,1)} m, glide ${fmt(p.s.glide,1)} : 1` : `unsettled, wobbling bank`;
+    const lab = p.x===0 ? 'nosedive, crashes in 1.7 s' : p.ok ? `bank ${fmt(p.y,0)}°, radius ${fmt(p.s.radius*FT,0)} ft, glide ${fmt(p.s.glide,1)} : 1` : `unsettled, wobbling bank`;
     h.addEventListener('pointermove',e=>showTip(e,`Tab ${p.x}°<br>${lab}`)); h.addEventListener('pointerleave',hideTip);
   }
   el('text',{x:X(0)+8,y:Y(-74)+4,style:'fill:var(--ink)'},svg,'no tab: dives');
@@ -387,7 +388,7 @@ function axes(svg, xs, ys, xt, yt, xl, yl){
 // ablation table
 {
   const rows=[['spiral','As designed',true],['abl_noclip','No paper clip',false],['abl_notab','No half-flap',false],['abl_nofin','Fin folded flat',false],['abl_noslant','Fin not splayed',null]];
-  const out={spiral:'Calm 2.1 m spiral',abl_noclip:'Corkscrew dive, 0.45 m',abl_notab:'Nosedive',abl_nofin:'Tumbles',abl_noslant:'Flies, but a tight 1 m spiral that sinks 46% faster'};
+  const out={spiral:'Calm 7 ft spiral',abl_noclip:'Corkscrew dive, 1½ ft',abl_notab:'Nosedive',abl_nofin:'Tumbles',abl_noslant:'Flies, but a tight 3 ft spiral that sinks 46% faster'};
   const tb=document.querySelector('#abl tbody');
   for(const [k,name,ok] of rows){
     const F=R.flights[k]; const tr=document.createElement('tr');
@@ -406,16 +407,16 @@ try { const N = await (await fetch('novelty.json')).json();
 /* ---------- build steps (SVG diagrams) ---------- */
 const AH = `<defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah"/></marker></defs>`;
 const steps = [
- {t:'Mark the spine lines', d:`Lay the sheet sideways (landscape). Along the top long edge, draw seven lines parallel to the edge at <span class="dim">20 mm</span> intervals (just over ¾ in). They end <span class="dim">140 mm</span> down, leaving a <span class="dim">76 mm</span> strip below.`,
+ {t:'Mark the spine lines', d:`Lay the sheet sideways (landscape). Along the top long edge, first draw a line <span class="dim">5½ in</span> down from the top edge. That leaves a <span class="dim">3 in</span> strip below it. Then split the 5½ in band into seven equal strips: lines every <span class="dim">25/32 in</span> (a hair over ¾ in) from the top. The seventh line lands on your 5½ in line.`,
   svg:`<svg viewBox="0 0 420 300" class="diagram">${AH}
    <rect x="40" y="30" width="340" height="236" class="paper"/>
    ${[1,2,3,4,5,6,7].map(i=>`<line x1="40" x2="380" y1="${30+i*15.3}" y2="${30+i*15.3}" class="valley"/>`).join('')}
-   <line x1="392" x2="392" y1="30" y2="137" class="dimln"/><text x="398" y="88">7 × 20</text>
-   <line x1="392" x2="392" y1="137" y2="266" class="dimln"/><text x="398" y="205">76</text>
-   <line x1="40" x2="380" y1="282" y2="282" class="dimln"/><text x="210" y="296" text-anchor="middle">279 mm (11 in)</text>
-   <line x1="24" x2="24" y1="30" y2="266" class="dimln"/><text x="18" y="150" text-anchor="middle" transform="rotate(-90 18 150)">216 mm (8.5 in)</text>
+   <line x1="392" x2="392" y1="30" y2="137" class="dimln"/><text x="398" y="88">5½"</text>
+   <line x1="392" x2="392" y1="137" y2="266" class="dimln"/><text x="398" y="205">3"</text>
+   <line x1="40" x2="380" y1="282" y2="282" class="dimln"/><text x="210" y="296" text-anchor="middle">11 in</text>
+   <line x1="24" x2="24" y1="30" y2="266" class="dimln"/><text x="18" y="150" text-anchor="middle" transform="rotate(-90 18 150)">8½ in</text>
    <text x="210" y="22" text-anchor="middle" class="lbl">top edge = front of the plane</text></svg>`},
- {t:'Roll the front edge seven times', d:`Fold the top edge down along the first line, then keep rolling the folded edge over on itself along each line, seven folds in all, always toward the same side (this side becomes the <b>underside</b>). Crease each fold hard with a fingernail. You now have a flat <span class="dim">76 × 279 mm</span> strip with a stiff 8-layer spine along the front.`,
+ {t:'Roll the front edge seven times', d:`Fold the top edge down along the first line, then keep rolling the folded edge over on itself along each line, seven folds in all, always toward the same side (this side becomes the <b>underside</b>). Crease each fold hard with a fingernail. You now have a flat <span class="dim">3 × 11 in</span> strip with a stiff 8-layer spine along the front.`,
   svg:`<svg viewBox="0 0 420 300" class="diagram">${AH}
    <text x="20" y="24" class="lbl">side view of the edge</text>
    <path d="M60 90 L360 90" stroke="var(--ink)" stroke-width="2" fill="none"/>
@@ -425,25 +426,25 @@ const steps = [
    <text x="20" y="150" class="lbl">result, from above (underside up)</text>
    <rect x="40" y="166" width="340" height="80" class="paper"/>
    <rect x="40" y="166" width="340" height="21" class="roll"/>
-   <text x="210" y="181" text-anchor="middle" style="fill:var(--ink)">8-layer spine, 20 mm</text>
-   <line x1="392" x2="392" y1="166" y2="246" class="dimln"/><text x="398" y="210">76</text>
-   <line x1="40" x2="380" y1="262" y2="262" class="dimln"/><text x="210" y="278" text-anchor="middle">279 mm</text></svg>`},
- {t:'Fold up the one fin', d:`Turn it spine-side down. Measure <span class="dim">70 mm</span> (2¾ in) in from the <b>right</b> end and fold that end straight <b>up</b>, to 90°, away from the rolled side. The flat part left over is the wing, <span class="dim">209 mm</span> wide. Only the right end gets a fin.`,
+   <text x="210" y="181" text-anchor="middle" style="fill:var(--ink)">8-layer spine, ~¾ in</text>
+   <line x1="392" x2="392" y1="166" y2="246" class="dimln"/><text x="398" y="210">3"</text>
+   <line x1="40" x2="380" y1="262" y2="262" class="dimln"/><text x="210" y="278" text-anchor="middle">11 in</text></svg>`},
+ {t:'Fold up the one fin', d:`Turn it spine-side down. Measure <span class="dim">2¾ in</span> in from the <b>right</b> end and fold that end straight <b>up</b>, to 90°, away from the rolled side. The flat part left over is the wing, <span class="dim">8¼ in</span> wide. Only the right end gets a fin.`,
   svg:`<svg viewBox="0 0 420 300" class="diagram">${AH}
    <text x="20" y="24" class="lbl">from above, nose at top</text>
    <rect x="40" y="40" width="340" height="80" class="paper"/>
    <rect x="40" y="40" width="340" height="21" class="roll" opacity=".55"/>
    <line x1="295" x2="295" y1="36" y2="124" class="valley"/>
    <text x="337" y="96" text-anchor="middle" class="lbl">fin</text>
-   <line x1="295" x2="380" y1="134" y2="134" class="dimln"/><text x="337" y="148" text-anchor="middle">70 mm</text>
-   <line x1="40" x2="295" y1="134" y2="134" class="dimln"/><text x="167" y="148" text-anchor="middle">209 mm wing</text>
+   <line x1="295" x2="380" y1="134" y2="134" class="dimln"/><text x="337" y="148" text-anchor="middle">2¾ in</text>
+   <line x1="40" x2="295" y1="134" y2="134" class="dimln"/><text x="167" y="148" text-anchor="middle">8¼ in wing</text>
    <text x="20" y="190" class="lbl">from the front</text>
    <line x1="70" x2="300" y1="270" y2="270" stroke="var(--ink)" stroke-width="5"/>
    <line x1="300" x2="300" y1="270" y2="190" stroke="var(--ink)" stroke-width="2.5"/>
    <path d="M368 268 q0 -70 -60 -76" class="arrow" marker-end="url(#ah)"/>
    <path d="M300 270 L370 270" class="ghost"/>
    <text x="312" y="262">90°</text><text x="70" y="290">left tip</text><text x="270" y="290">right</text></svg>`},
- {t:'Splay the fin 10°', d:`Look down from above. Keep the fin's front corner where it is and swing its <b>back</b> edge outward (to the right) by about <span class="dim">10°</span>, roughly 13 mm at the back. Pinch the base crease so it holds. This is your steering dial: more splay gives a wider circle.`,
+ {t:'Splay the fin 10°', d:`Look down from above. Keep the fin's front corner where it is and swing its <b>back</b> edge outward (to the right) by about <span class="dim">10°</span>, roughly ½ in at the back. Pinch the base crease so it holds. This is your steering dial: more splay gives a wider circle.`,
   svg:`<svg viewBox="0 0 420 300" class="diagram">${AH}
    <text x="20" y="24" class="lbl">from above, nose at top</text>
    <rect x="60" y="60" width="250" height="180" class="paper"/>
@@ -454,7 +455,7 @@ const steps = [
    <text x="348" y="196">10°</text>
    <text x="356" y="110">fin, seen</text><text x="356" y="126">edge-on</text>
    <text x="185" y="270" text-anchor="middle">back edge of fin moves outward</text></svg>`},
- {t:'Bend up the half-flap', d:`On the back edge of the wing, crease a strip <span class="dim">15 mm</span> deep (⅝ in), but only from the <b>left</b> tip to the middle of the wing, <span class="dim">105 mm</span> long. Bend that strip <b>up</b> about <span class="dim">10°</span>, a gentle lift, not a sharp fold. Leave the right half flat.`,
+ {t:'Bend up the half-flap', d:`On the back edge of the wing, crease a strip <span class="dim">⅝ in</span> deep, but only from the <b>left</b> tip to the middle of the wing, <span class="dim">4⅛ in</span> long. Bend that strip <b>up</b> about <span class="dim">10°</span>, a gentle lift, not a sharp fold. Leave the right half flat.`,
   svg:`<svg viewBox="0 0 420 300" class="diagram">${AH}
    <text x="20" y="24" class="lbl">from above</text>
    <rect x="40" y="40" width="300" height="110" class="paper"/>
@@ -462,8 +463,8 @@ const steps = [
    <rect x="40" y="128" width="150" height="22" class="tabf"/>
    <line x1="40" x2="190" y1="128" y2="128" class="valley"/>
    <line x1="190" x2="190" y1="128" y2="150" class="valley"/>
-   <line x1="40" x2="190" y1="166" y2="166" class="dimln"/><text x="115" y="180" text-anchor="middle">105 mm, left half only</text>
-   <text x="200" y="144">15 mm</text>
+   <line x1="40" x2="190" y1="166" y2="166" class="dimln"/><text x="115" y="180" text-anchor="middle">4⅛ in, left half only</text>
+   <text x="200" y="144">⅝ in</text>
    <line x1="340" x2="340" y1="40" y2="150" stroke="var(--ink)" stroke-width="5"/>
    <text x="20" y="222" class="lbl">side view of the left half</text>
    <rect x="40" y="250" width="40" height="7" class="roll"/>
@@ -483,7 +484,7 @@ const steps = [
    <text x="126" y="44">paper clip on the spine</text>
    <text x="372" y="140">fin</text>
    <text x="60" y="214">left tip</text></svg>`},
- {t:'Check the balance point', d:`Rest the plane on a fingertip placed <span class="dim">18 mm</span> behind the front edge and <span class="dim">118 mm</span> from the left tip (a little left of the wing's middle). It should sit roughly level. If it tips back, roll the spine tighter. If it tips toward the fin, push the clip further onto the left corner.`,
+ {t:'Check the balance point', d:`Rest the plane on a fingertip placed <span class="dim">11/16 in</span> behind the front edge and <span class="dim">4⅝ in</span> from the left tip (a little left of the wing's middle). It should sit roughly level. If it tips back, roll the spine tighter. If it tips toward the fin, push the clip further onto the left corner.`,
   svg:`<svg viewBox="0 0 420 300" class="diagram">${AH}
    <text x="20" y="24" class="lbl">from above</text>
    <rect x="40" y="60" width="300" height="110" class="paper"/>
@@ -492,8 +493,8 @@ const steps = [
    <line x1="340" x2="340" y1="60" y2="170" stroke="var(--ink)" stroke-width="5"/>
    <rect x="38" y="44" width="14" height="60" rx="7" class="clipf"/>
    <circle cx="210" cy="86" r="7" fill="var(--fold)"/><circle cx="210" cy="86" r="14" fill="none" stroke="var(--fold)" stroke-width="1.5"/>
-   <line x1="40" x2="210" y1="196" y2="196" class="dimln"/><text x="125" y="212" text-anchor="middle">118 mm from left tip</text>
-   <line x1="232" x2="232" y1="60" y2="86" class="dimln"/><text x="238" y="78">18 mm</text>
+   <line x1="40" x2="210" y1="196" y2="196" class="dimln"/><text x="125" y="212" text-anchor="middle">4⅝ in from left tip</text>
+   <line x1="232" x2="232" y1="60" y2="86" class="dimln"/><text x="238" y="78">11/16"</text>
    <text x="210" y="250" text-anchor="middle" class="lbl">balance here</text></svg>`},
 ];
 document.getElementById('steps').innerHTML = steps.map((s,i)=>`<div class="step"><div class="txt"><div class="num">${i+1}</div><h3>${s.t}</h3><p>${s.d}</p></div>
