@@ -1,0 +1,496 @@
+<title>The Crooked Flag</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: a workshop manual laid on a self-healing cutting mat. Paper cards sit on a gridded mat; fold diagrams use origami line conventions. */
+:root{
+  --mat:#e4ece6; --mat-grid:#cfdcd3; --paper:#ffffff; --ink:#1b2621; --ink-2:#56645c; --rule:#c9d5cd;
+  --accent:#1f6b4a; --fold:#d9531e; --tab:#d9531e; --clip:#7d8a91; --roll:#b9c7be;
+  --series:#257de0; --series-soft:rgba(37,125,224,.18); --bad:#c23b3b; --good:#1f7a3a;
+  --f-display:"Bricolage Grotesque", "Avenir Next", "Segoe UI", sans-serif;
+  --f-body:"IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --f-mono:"IBM Plex Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --mat:#101a15; --mat-grid:#1a2a21; --paper:#18221d; --ink:#e6eee9; --ink-2:#9cada3; --rule:#2c3b33;
+  --accent:#5fc596; --fold:#f07a45; --tab:#f07a45; --clip:#a9b5bb; --roll:#3a4c42;
+  --series:#338ced; --series-soft:rgba(51,140,237,.22); --bad:#eb6263; --good:#4cc46a; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --mat:#101a15; --mat-grid:#1a2a21; --paper:#18221d; --ink:#e6eee9; --ink-2:#9cada3; --rule:#2c3b33;
+  --accent:#5fc596; --fold:#f07a45; --tab:#f07a45; --clip:#a9b5bb; --roll:#3a4c42;
+  --series:#338ced; --series-soft:rgba(51,140,237,.22); --bad:#eb6263; --good:#4cc46a; color-scheme:dark}
+body{background:var(--mat);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.55;
+  background-image:linear-gradient(var(--mat-grid) 1px,transparent 1px),linear-gradient(90deg,var(--mat-grid) 1px,transparent 1px);
+  background-size:24px 24px;}
+.wrap{max-width:1060px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:32px 64px;display:grid;gap:28px}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;margin:0;line-height:1.1}
+h1{font-size:clamp(2.4rem,6vw,4.2rem);font-weight:800;letter-spacing:-.02em}
+h2{font-size:clamp(1.6rem,3.4vw,2.2rem);font-weight:700}
+h3{font-size:1.15rem;font-weight:700}
+p{margin:0;max-width:66ch}
+.eyebrow{font-family:var(--f-mono);font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+.card{background:var(--paper);border:1px solid var(--rule);border-radius:6px;padding:24px;display:grid;gap:16px;min-width:0}
+.hero{display:grid;gap:14px}
+.lede{font-size:1.15rem;color:var(--ink-2)}
+.mono{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.stat{border-top:2px solid var(--ink);padding-top:8px;display:grid;gap:2px}
+.stat b{font-family:var(--f-display);font-size:1.7rem;font-weight:700;font-variant-numeric:tabular-nums}
+.stat span{font-size:.85rem;color:var(--ink-2)}
+.viewer{position:relative;border-radius:4px;overflow:hidden;background:var(--mat);border:1px solid var(--rule)}
+.viewer canvas{display:block;width:100%;height:440px;touch-action:none;cursor:grab}
+.viewer .hud{position:absolute;left:12px;top:10px;font-family:var(--f-mono);font-size:.78rem;color:var(--ink-2);pointer-events:none;line-height:1.5}
+.controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button{font:inherit;font-size:.9rem;border:1px solid var(--ink);background:transparent;color:var(--ink);padding:6px 12px;border-radius:999px;cursor:pointer}
+button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+button:focus-visible{outline:3px solid var(--fold);outline-offset:2px}
+.mode-note{font-size:.92rem;color:var(--ink-2);flex:1 1 280px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px}
+.feat{display:grid;gap:6px;padding:14px 0;border-top:1px solid var(--rule)}
+.feat .k{font-family:var(--f-mono);font-size:.78rem;color:var(--fold);letter-spacing:.06em;text-transform:uppercase}
+.chart{width:100%;height:auto;display:block;overflow:visible}
+.chart text{fill:var(--ink-2);font-family:var(--f-mono);font-size:11px}
+.chart .title{fill:var(--ink);font-family:var(--f-body);font-size:13px;font-weight:600}
+.chart .grid{stroke:var(--rule);stroke-width:1}
+.chart .axis{stroke:var(--ink-2);stroke-width:1}
+.tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--paper);font-family:var(--f-mono);font-size:.75rem;padding:6px 8px;border-radius:4px;z-index:20;max-width:260px}
+table{border-collapse:collapse;width:100%;font-size:.92rem}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--rule);vertical-align:middle}
+th{font-family:var(--f-mono);font-size:.74rem;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2);font-weight:500}
+td.num{font-family:var(--f-mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+.tbl{overflow-x:auto}
+.pill{display:inline-block;font-family:var(--f-mono);font-size:.74rem;padding:2px 8px;border-radius:999px;border:1px solid currentColor;white-space:normal;line-height:1.3}
+.pill.good{color:var(--good)} .pill.bad{color:var(--bad)}
+.legend{display:flex;flex-wrap:wrap;gap:18px;font-size:.85rem;color:var(--ink-2);align-items:center}
+.legend svg{vertical-align:middle;margin-right:6px}
+.steps{display:grid;gap:20px;counter-reset:none}
+.step{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:24px;align-items:center}
+@media (max-width:760px){.step{grid-template-columns:minmax(0,1fr)}}
+.step .num{font-family:var(--f-display);font-weight:800;font-size:2.6rem;line-height:1;color:var(--fold)}
+.step .txt{display:grid;gap:10px;min-width:0}
+.step svg{width:100%;height:auto;display:block}
+.dim{font-family:var(--f-mono);font-size:.85rem;background:var(--mat);padding:1px 6px;border-radius:3px;white-space:nowrap}
+.diagram text{font-family:var(--f-mono);font-size:12px;fill:var(--ink-2)}
+.diagram .lbl{fill:var(--ink);font-family:var(--f-body);font-weight:600;font-size:13px}
+.diagram .paper{fill:var(--paper);stroke:var(--ink);stroke-width:1.5}
+.diagram .roll{fill:var(--roll);stroke:var(--ink);stroke-width:1.5}
+.diagram .valley{stroke:var(--fold);stroke-width:2;stroke-dasharray:8 5;fill:none}
+.diagram .mountain{stroke:var(--fold);stroke-width:2;stroke-dasharray:10 4 2 4;fill:none}
+.diagram .arrow{stroke:var(--fold);stroke-width:2;fill:none}
+.diagram .ah{fill:var(--fold)}
+.diagram .tabf{fill:var(--tab);fill-opacity:.25;stroke:var(--tab);stroke-width:1.5}
+.diagram .clipf{fill:none;stroke:var(--clip);stroke-width:2.5}
+.diagram .dimln{stroke:var(--ink-2);stroke-width:1}
+.diagram .ghost{fill:none;stroke:var(--ink-2);stroke-width:1;stroke-dasharray:3 3}
+.trouble td:first-child{font-weight:600}
+.small{font-size:.86rem;color:var(--ink-2)}
+.novel li{margin-bottom:6px}
+ul{margin:0;padding-left:20px;max-width:70ch}
+a{color:var(--accent)}
+@media (prefers-reduced-motion: reduce){*{scroll-behavior:auto}}
+</style>
+
+<div class="wrap">
+  <header class="hero">
+    <div class="eyebrow">Original design · one sheet of US Letter + one paper clip · tested in MuJoCo</div>
+    <h1>The Crooked Flag</h1>
+    <p class="lede">A stubby, thick-nosed strip of paper with a single wall sticking up from one end, a paper clip hanging off the other, and a flap bent up on only half of its back edge. It looks like a folding mistake. It flies a steady, repeatable right-hand spiral, and loops on command when you throw it hard.</p>
+  </header>
+
+  <section class="card" aria-labelledby="sim-h">
+    <div class="controls">
+      <button type="button" id="m-spiral" aria-pressed="true">Spiral glide · 10 m drop</button>
+      <button type="button" id="m-hand" aria-pressed="false">Hand toss · 1.8 m</button>
+      <button type="button" id="m-loop" aria-pressed="false">Hard throw · loop</button>
+      <button type="button" id="m-play">Pause</button>
+    </div>
+    <div class="viewer"><canvas id="cv" aria-label="3D replay of the simulated flight path. Drag to rotate."></canvas><div class="hud" id="hud"></div></div>
+    <div class="controls"><p class="mode-note" id="mode-note"></p><span class="small">Drag to orbit · plane drawn 4× actual size · 1 m grid</span></div>
+    <h2 id="sim-h" hidden>Simulated flights</h2>
+    <div class="stats" id="stats"></div>
+  </section>
+
+  <section class="card" aria-labelledby="why-h">
+    <div class="eyebrow">How it works</div>
+    <h2 id="why-h">Four lopsided parts, each cancelling another</h2>
+    <div class="grid2">
+      <div class="feat"><span class="k">1 · Rolled nose</span><p>The front edge is rolled over seven times into an 8-layer spine. That puts 74% of the paper's weight in the front 20 mm, which moves the balance point to 23% of the chord, just ahead of where a flat wing's lift acts. That is what stops it tumbling.</p></div>
+      <div class="feat"><span class="k">2 · One fin, right end</span><p>A 70 mm wall folded straight up at the right tip is the only vertical surface. It is the weathervane, and because it sits off to one side it also bends the flight into a gentle right turn. The fin's back edge is splayed 10° outward: that splay is the steering dial.</p></div>
+      <div class="feat"><span class="k">3 · Clip, left end</span><p>The fin drags the centre of mass to the right. A paper clip at the far left front corner pulls it back, so the bank settles at about 20° instead of rolling over. Without the clip the model drops into a 0.45 m corkscrew dive.</p></div>
+      <div class="feat"><span class="k">4 · Half a flap</span><p>A 15 mm tab bent up 10° along only the left half of the trailing edge does two jobs at once: it trims pitch (no tab means a nosedive) and it lifts the left side slightly less, which balances the roll the fin creates.</p></div>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="test-h">
+    <div class="eyebrow">Physics test</div>
+    <h2 id="test-h">Is it actually controlled?</h2>
+    <p>Each flight is a full 6-degree-of-freedom rigid-body simulation in the MuJoCo physics engine. MuJoCo computes the mass and inertia from the real paper layers and the clip. Aerodynamic forces are recomputed every 0.5 ms from strip theory on every panel, so the fin, the tab and the asymmetric weight all act on their own.</p>
+    <div class="grid2">
+      <div style="display:grid;gap:8px;min-width:0">
+        <h3>24 random throws, one outcome</h3>
+        <p class="small">Launch speed 2–7 m/s, nose −25° to +25°, bank −30° to +30°, plus random spin. Every throw settles into the same right bank of about 20°.</p>
+        <svg class="chart" id="ch-mc" viewBox="0 0 480 280" role="img" aria-label="Bank angle against time for 24 random throws, all converging to about 20 degrees right bank"></svg>
+      </div>
+      <div style="display:grid;gap:8px;min-width:0">
+        <h3>Steering: splay the fin</h3>
+        <p class="small">Turn radius of the steady spiral against how far the fin's back edge is splayed outward. Hollow points did not settle into a glide.</p>
+        <svg class="chart" id="ch-slant" viewBox="0 0 480 280" role="img" aria-label="Turn radius against fin splay angle"></svg>
+      </div>
+      <div style="display:grid;gap:8px;min-width:0">
+        <h3>Trim: the half-flap has a sweet spot</h3>
+        <p class="small">Steady bank angle against left-tab angle. Positive is a right turn. 5–10° gives a calm right spiral; past about 12° it rolls the other way.</p>
+        <svg class="chart" id="ch-tab" viewBox="0 0 480 280" role="img" aria-label="Steady bank angle against tab angle"></svg>
+      </div>
+      <div style="display:grid;gap:8px;min-width:0">
+        <h3>Remove any one part and it fails</h3>
+        <div class="tbl"><table id="abl"><thead><tr><th>Model</th><th>Path (top view)</th><th>Air time from 10 m</th><th>Result</th></tr></thead><tbody></tbody></table></div>
+      </div>
+    </div>
+    <p class="small">Model limits: strip theory ignores some 3D flow effects on very stubby wings, and real paper flexes and gets crumpled. Expect the real plane to need the small trim adjustments in the troubleshooting table, the same as any paper glider.</p>
+  </section>
+
+  <section class="card" aria-labelledby="novel-h" id="novelty">
+    <div class="eyebrow">Novelty check</div>
+    <h2 id="novel-h">Not one of the well-known designs</h2>
+    <p>I checked <b id="nov-count">148</b> distinct named designs from the largest public catalogs: the full Fold 'N Fly hangar, paperairplanes.co.uk, AeroCorner's 25, the Instructables Omniwing family, the classic how-to guides, and the record and historic designs (Collins, Blackburn, Toda, Hooven, Ninomiya). I also ran targeted searches for a one-sided fin, a wingtip paper clip and a single-side flap. None of them combine those features, and no catalogued design has a fin on only one tip.</p>
+    <div class="tbl"><table><thead><tr><th>Closest known design</th><th>What it shares</th><th>How the Crooked Flag differs</th></tr></thead><tbody>
+      <tr><td>Hooven flying wing (1967), Blackburn BPS1</td><td>Rectangular wing with the front edge folded over for nose weight. The rolled spine is borrowed from this family.</td><td>Those are symmetric with twin or no fins. This has one fin, one clip and half a flap, each on a different side.</td></tr>
+      <tr><td>Circling Glider (AeroCorner #12)</td><td>One trailing edge bent so it circles</td><td>A symmetric dart-style glider with a trim bend. Here the asymmetry is in the structure itself.</td></tr>
+      <tr><td>Rolling Plane, Cut-Elevon Stunt Jet</td><td>Opposite bends on each wing</td><td>Symmetric planforms made to roll on purpose. Neither has a single fin or an offset weight.</td></tr>
+      <tr><td>Tail-Fin Tracker, The Sprinter</td><td>A single vertical fin</td><td>Their fin sits on the centreline. This fin sits at one wingtip.</td></tr>
+      <tr><td>Omniwing / OmniScimitar family</td><td>Paper flying wings with vertical fins</td><td>Twin symmetric fins and a centred counterweight.</td></tr>
+    </tbody></table></div>
+    <details><summary class="small">All 148 designs checked, by source</summary><div id="nov-list" class="small" style="display:grid;gap:10px;margin-top:10px"></div></details>
+    <p class="small">Limits: about 200 was the goal. 148 distinct designs could be confirmed because some catalog pages (Fun Paper Airplanes, several Instructables roundups) could not be read here. Many catalog entries give only a one-line description, so a design with a hidden one-sided feature could still exist. No published design matching this combination turned up.</p>
+  </section>
+
+  <section class="card" aria-labelledby="build-h">
+    <div class="eyebrow">Build it · about 10 minutes</div>
+    <h2 id="build-h">Folding instructions</h2>
+    <div class="legend" aria-label="Diagram key">
+      <span><svg width="38" height="8"><line x1="0" y1="4" x2="38" y2="4" stroke="var(--fold)" stroke-width="2" stroke-dasharray="8 5"/></svg>valley fold (crease toward you)</span>
+      <span><svg width="38" height="8"><line x1="0" y1="4" x2="38" y2="4" stroke="var(--fold)" stroke-width="2" stroke-dasharray="10 4 2 4"/></svg>mountain fold (crease away)</span>
+      <span><svg width="20" height="12"><rect x="1" y="1" width="18" height="10" fill="var(--roll)" stroke="var(--ink)"/></svg>rolled spine</span>
+      <span><svg width="20" height="12"><rect x="1" y="1" width="18" height="10" fill="var(--tab)" fill-opacity=".25" stroke="var(--tab)"/></svg>tab</span>
+    </div>
+    <p class="small">You need: 1 sheet of 8.5 × 11 in (216 × 279 mm) copy paper, 20 lb / 75 gsm. One standard small paper clip (about 0.5 g). A ruler and pencil help.</p>
+    <div class="steps" id="steps"></div>
+  </section>
+
+  <section class="card" aria-labelledby="fly-h">
+    <div class="eyebrow">Flying</div>
+    <h2 id="fly-h">Two throws, two flight modes</h2>
+    <div class="grid2">
+      <div class="feat"><span class="k">Glide · gentle push</span><p>Hold the spine between thumb and finger just behind the clip side of centre. Push it forward level at a brisk walking pace (about 4 m/s). Simulated: 2.6 s from shoulder height, a 6.6 m right-curving glide. From a stairwell or balcony it keeps circling at about 2 m radius.</p></div>
+      <div class="feat"><span class="k">Loop · hard flick</span><p>Throw it hard (about 7–8 m/s) aimed 20–30° up. It climbs about 1.5 m, goes over the top inverted, pulls through a full loop, then drops back into the same right-hand glide. Simulated: 350° of pitch rotation, 3.7 s in the air.</p></div>
+    </div>
+    <h3>Troubleshooting</h3>
+    <div class="tbl"><table class="trouble"><thead><tr><th>It does this</th><th>Fix</th></tr></thead><tbody>
+      <tr><td>Noses straight down</td><td>Bend the left tab up a little more (toward 10°). Check that the spine is rolled tight, all seven turns.</td></tr>
+      <tr><td>Swoops up, stalls, drops</td><td>Flatten the tab slightly. Throw softer and level.</td></tr>
+      <tr><td>Rolls over to the left</td><td>Tab is too steep (past about 12°). Flatten it a few degrees.</td></tr>
+      <tr><td>Corkscrews tightly to the right</td><td>Check the clip is on the far left corner. Splay the fin's back edge out more (15–20° widens the circle).</td></tr>
+      <tr><td>Wobbles side to side</td><td>Make the fin a true 90° and flat, not curled.</td></tr>
+    </tbody></table></div>
+  </section>
+
+  <footer class="small">Simulation code: <span class="mono">paper-airplane/sim.py</span> (MuJoCo 3 rigid body + strip-theory aerodynamics), <span class="mono">experiments.py</span> for every number on this page.</footer>
+</div>
+<div class="tip" id="tip" hidden></div>
+
+<script>
+(async function(){
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+let R;
+try { R = await (await fetch('results.json')).json(); } catch(e){ document.getElementById('hud').textContent='Could not load simulation data.'; return; }
+const D = R.design;
+const tip = document.getElementById('tip');
+function showTip(e, html){ tip.innerHTML = html; tip.hidden = false; const x = Math.min(e.clientX+14, innerWidth-270); tip.style.left = x+'px'; tip.style.top = (e.clientY+14)+'px'; }
+function hideTip(){ tip.hidden = true; }
+const fmt = (v,d=1)=> (v==null? '–' : Number(v).toFixed(d));
+
+/* ---------- plane geometry in body frame (m, CG at origin) ---------- */
+const mm = 0.001, c = D.chord_mm*mm, b = D.flat_span_mm*mm, fh = D.fin_mm*mm;
+const xL = D.cg_from_le_mm*mm, yL = D.cg_from_left_tip_mm*mm, z0 = -D.cg_above_wing_mm*mm;
+const yR = yL - b, sl = 10*Math.PI/180, xT = xL - c;
+const finTE = [xL - c*Math.cos(sl), yR - c*Math.sin(sl)];
+const tabY = yL - b/2, tabC = 0.015, tabUp = tabC*Math.sin(10*Math.PI/180);
+const POLYS = [
+  {k:'paper', pts:[[xL,yL,z0],[xL,yR,z0],[xT,yR,z0],[xT+tabC,tabY,z0],[xT+tabC,yL,z0]]},
+  {k:'paper', pts:[[xT+tabC,tabY,z0],[xT,tabY,z0],[xT,yR,z0]]},
+  {k:'roll', pts:[[xL,yL,z0+.0005],[xL,yR,z0+.0005],[xL-0.02,yR,z0+.0005],[xL-0.02,yL,z0+.0005]]},
+  {k:'tab', pts:[[xT+tabC,yL,z0],[xT+tabC,tabY,z0],[xT,tabY,z0+tabUp],[xT,yL,z0+tabUp]]},
+  {k:'fin', pts:[[xL,yR,z0],[finTE[0],finTE[1],z0],[finTE[0],finTE[1],z0+fh],[xL,yR,z0+fh]]},
+  {k:'clip', pts:[[xL+0.012,yL+0.002,z0+.001],[xL+0.012,yL-0.006,z0+.001],[xL-0.018,yL-0.006,z0+.001],[xL-0.018,yL+0.002,z0+.001]]},
+];
+
+/* ---------- 3D viewer ---------- */
+const cv = document.getElementById('cv'), ctx = cv.getContext('2d'), hud = document.getElementById('hud');
+const MODES = {
+  spiral:{key:'spiral', note:'Released level at 3.5 m/s from 10 m. Within two seconds it settles into a 20° right bank and circles down at 0.88 m/s sink, 2.1 m radius, for 11.8 s.'},
+  hand:{key:'hand', note:'A level push at 4 m/s from shoulder height. It glides 6.6 m, curving gently right, and lands after 2.6 s.'},
+  loop:{key:'loop', note:'Thrown at 7.5 m/s, 25° nose up. It climbs to 3.3 m, flies a full inverted loop, then recovers into the right-hand glide and lands 3.7 s later.'},
+};
+let mode = 'spiral', traj, t0 = performance.now(), playing = true, pausedAt = 0;
+let yaw = -0.9, pitch = 0.42, dist = 9, center = [0,0,0];
+function setMode(m){
+  mode = m; traj = R.flights[MODES[m].key].traj;
+  for (const k of Object.keys(MODES)) document.getElementById('m-'+k).setAttribute('aria-pressed', k===m);
+  document.getElementById('mode-note').textContent = MODES[m].note;
+  let mn=[1e9,1e9,1e9], mx=[-1e9,-1e9,-1e9];
+  for (const f of traj) for (let i=0;i<3;i++){ mn[i]=Math.min(mn[i],f[1+i]); mx[i]=Math.max(mx[i],f[1+i]); }
+  center = [(mn[0]+mx[0])/2,(mn[1]+mx[1])/2,(mn[2]+mx[2])/2*0.8];
+  dist = Math.max(mx[0]-mn[0], mx[1]-mn[1], mx[2]-mn[2])*1.45 + 3;
+  const s = R.flights[MODES[m].key].stats;
+  const st = [
+    [fmt(s.time,1)+' s','time in the air'],
+    [m==='spiral'? fmt(s.radius,1)+' m' : fmt(s.dist,1)+' m', m==='spiral'?'steady turn radius':'distance from launch'],
+    [fmt(s.glide,1)+' : 1','glide ratio (settled)'],
+    [fmt(s.sink,2)+' m/s','sink rate (settled)'],
+    [fmt(s.roll,0)+'° right','settled bank angle'],
+    [D.mass_g.toFixed(1)+' g','all-up weight'],
+  ];
+  document.getElementById('stats').innerHTML = st.map(([a,b])=>`<div class="stat"><b>${a}</b><span>${b}</span></div>`).join('');
+  t0 = performance.now(); pausedAt = 0;
+}
+for (const k of Object.keys(MODES)) document.getElementById('m-'+k).onclick = ()=>setMode(k);
+document.getElementById('m-play').onclick = e=>{ playing=!playing; e.target.textContent = playing?'Pause':'Play'; if(playing){ t0 = performance.now()-pausedAt*1000; } };
+let drag=null;
+cv.addEventListener('pointerdown',e=>{drag=[e.clientX,e.clientY,yaw,pitch]; cv.setPointerCapture(e.pointerId); cv.style.cursor='grabbing';});
+cv.addEventListener('pointermove',e=>{ if(!drag) return; yaw = drag[2] - (e.clientX-drag[0])*0.008; pitch = Math.max(0.05, Math.min(1.45, drag[3] + (e.clientY-drag[1])*0.006)); });
+cv.addEventListener('pointerup',()=>{drag=null; cv.style.cursor='grab';});
+cv.addEventListener('wheel',e=>{ e.preventDefault(); dist *= Math.exp(e.deltaY*0.001); },{passive:false});
+
+function project(p, W, H){
+  const cp=Math.cos(pitch), sp=Math.sin(pitch), cy=Math.cos(yaw), sy=Math.sin(yaw);
+  const eye=[center[0]+dist*cp*cy, center[1]+dist*cp*sy, center[2]+dist*sp];
+  const f=[center[0]-eye[0],center[1]-eye[1],center[2]-eye[2]]; const fl=Math.hypot(...f); f[0]/=fl;f[1]/=fl;f[2]/=fl;
+  let r=[f[1]*1-f[2]*0, f[2]*0-f[0]*1, 0]; const rl=Math.hypot(...r); r=r.map(v=>v/rl);
+  const u=[r[1]*f[2]-r[2]*f[1], r[2]*f[0]-r[0]*f[2], r[0]*f[1]-r[1]*f[0]];
+  const d=[p[0]-eye[0],p[1]-eye[1],p[2]-eye[2]];
+  const z=d[0]*f[0]+d[1]*f[1]+d[2]*f[2]; if(z<0.1) return null;
+  const s=Math.min(W,H)*1.1/z;
+  return [W/2+(d[0]*r[0]+d[1]*r[1]+d[2]*r[2])*s, H/2-(d[0]*u[0]+d[1]*u[1]+d[2]*u[2])*s, z];
+}
+function frameAt(t){
+  const n=traj.length; const T=traj[n-1][0];
+  t = Math.min(t, T); let i=0; while(i<n-2 && traj[i+1][0]<t) i++;
+  return {f:traj[i], i, T};
+}
+function draw(now){
+  const dpr = devicePixelRatio||1, W = cv.clientWidth, H = cv.clientHeight;
+  if (cv.width!==Math.round(W*dpr)) { cv.width=Math.round(W*dpr); cv.height=Math.round(H*dpr); }
+  ctx.setTransform(dpr,0,0,dpr,0,0); ctx.clearRect(0,0,W,H);
+  const col = {grid:css('--mat-grid'), ink:css('--ink'), ink2:css('--ink-2'), paper:css('--paper'), roll:css('--roll'), tab:css('--tab'), clip:css('--clip'), path:css('--series'), accent:css('--accent')};
+  const T = traj[traj.length-1][0];
+  let t = playing ? ((now - t0)/1000) : pausedAt;
+  if (playing && t > T + 1.2) { t0 = now; t = 0; }
+  if (playing) pausedAt = t;
+  const {f, i} = frameAt(t);
+  // ground grid
+  ctx.lineWidth=1; ctx.strokeStyle=col.ink2; ctx.globalAlpha=0.25;
+  const g0x=Math.floor(center[0]-dist*0.6), g1x=Math.ceil(center[0]+dist*0.6), g0y=Math.floor(center[1]-dist*0.6), g1y=Math.ceil(center[1]+dist*0.6);
+  for (let x=g0x;x<=g1x;x++){ const a=project([x,g0y,0],W,H), b=project([x,g1y,0],W,H); if(a&&b){ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke();} }
+  for (let y=g0y;y<=g1y;y++){ const a=project([g0x,y,0],W,H), b=project([g1x,y,0],W,H); if(a&&b){ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke();} }
+  ctx.globalAlpha=1;
+  // full path faint, flown path solid, ground shadow
+  const line=(pts,stroke,w,alpha,dash)=>{ctx.beginPath(); let st=false; for(const p of pts){const q=project(p,W,H); if(!q){st=false;continue;} if(!st){ctx.moveTo(q[0],q[1]);st=true;} else ctx.lineTo(q[0],q[1]);} ctx.strokeStyle=stroke; ctx.lineWidth=w; ctx.globalAlpha=alpha; ctx.setLineDash(dash||[]); ctx.stroke(); ctx.globalAlpha=1; ctx.setLineDash([]);};
+  line(traj.map(q=>[q[1],q[2],0]), col.ink2, 1.5, 0.35, [4,4]);
+  line(traj.map(q=>[q[1],q[2],q[3]]), col.path, 1.5, 0.3);
+  line(traj.slice(0,i+1).map(q=>[q[1],q[2],q[3]]), col.path, 2.5, 1);
+  // launch marker
+  const L=project([traj[0][1],traj[0][2],traj[0][3]],W,H), Lg=project([traj[0][1],traj[0][2],0],W,H);
+  if(L&&Lg){ctx.strokeStyle=col.ink2;ctx.setLineDash([2,3]);ctx.beginPath();ctx.moveTo(L[0],L[1]);ctx.lineTo(Lg[0],Lg[1]);ctx.stroke();ctx.setLineDash([]);}
+  // plane
+  const pos=[f[1],f[2],f[3]], M=f.slice(4,13), S=4;
+  const tw=p=>[pos[0]+S*(M[0]*p[0]+M[1]*p[1]+M[2]*p[2]), pos[1]+S*(M[3]*p[0]+M[4]*p[1]+M[5]*p[2]), pos[2]+S*(M[6]*p[0]+M[7]*p[1]+M[8]*p[2])];
+  const polys = POLYS.map(P=>{ const w=P.pts.map(tw); const q=w.map(p=>project(p,W,H)); return {k:P.k,q,w,z:q.every(Boolean)? q.reduce((a,b)=>a+b[2],0)/q.length : null}; }).filter(p=>p.z!=null);
+  // shadow
+  ctx.fillStyle=col.ink; ctx.globalAlpha=0.12;
+  for(const P of polys){ if(P.k==='fin') continue; ctx.beginPath(); P.w.forEach((p,j)=>{const q=project([p[0],p[1],0],W,H); if(q) j?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]);}); ctx.fill(); }
+  ctx.globalAlpha=1;
+  polys.sort((a,b)=>b.z-a.z);
+  for (const P of polys){
+    ctx.beginPath(); P.q.forEach((q,j)=> j?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1])); ctx.closePath();
+    if (P.k==='clip'){ ctx.strokeStyle=col.clip; ctx.lineWidth=2.5; ctx.stroke(); continue; }
+    ctx.fillStyle = P.k==='roll'? col.roll : P.k==='tab'? col.tab : col.paper;
+    ctx.globalAlpha = P.k==='tab'? 0.85 : 1; ctx.fill(); ctx.globalAlpha=1;
+    ctx.strokeStyle=col.ink; ctx.lineWidth=1.2; ctx.stroke();
+  }
+  hud.innerHTML = `t ${f[0].toFixed(2)} s<br>height ${f[3].toFixed(2)} m<br>speed ${f[15].toFixed(1)} m/s<br>bank ${f[13].toFixed(0)}°  pitch ${f[14].toFixed(0)}°`;
+  requestAnimationFrame(draw);
+}
+setMode('spiral'); requestAnimationFrame(draw);
+
+/* ---------- charts ---------- */
+const NS='http://www.w3.org/2000/svg';
+function el(tag, attrs, parent, text){ const e=document.createElementNS(NS,tag); for(const k in attrs) e.setAttribute(k,attrs[k]); if(text!=null) e.textContent=text; if(parent) parent.appendChild(e); return e; }
+function axes(svg, xs, ys, xt, yt, xl, yl){
+  const P={l:44,r:12,t:12,b:38}, W=480, H=280;
+  const X=v=>P.l+(v-xs[0])/(xs[1]-xs[0])*(W-P.l-P.r), Y=v=>H-P.b-(v-ys[0])/(ys[1]-ys[0])*(H-P.t-P.b);
+  for(const v of yt){ el('line',{x1:P.l,x2:W-P.r,y1:Y(v),y2:Y(v),class:'grid'},svg); el('text',{x:P.l-6,y:Y(v)+4,'text-anchor':'end'},svg,v); }
+  for(const v of xt){ el('text',{x:X(v),y:H-P.b+16,'text-anchor':'middle'},svg,v); }
+  el('line',{x1:P.l,x2:W-P.r,y1:H-P.b,y2:H-P.b,class:'axis'},svg);
+  el('text',{x:(P.l+W-P.r)/2,y:H-4,'text-anchor':'middle'},svg,xl);
+  el('text',{x:12,y:(P.t+H-P.b)/2,'text-anchor':'middle',transform:`rotate(-90 12 ${(P.t+H-P.b)/2})`},svg,yl);
+  return {X,Y,P,W,H};
+}
+// MC
+{
+  const svg=document.getElementById('ch-mc'); const {X,Y}=axes(svg,[0,12],[-60,60],[0,2,4,6,8,10,12],[-60,-30,0,30,60],'time after release (s)','bank angle (°, + = right)');
+  el('line',{x1:X(0),x2:X(12),y1:Y(20),y2:Y(20),stroke:css('--ink'),'stroke-dasharray':'4 3','stroke-width':1},svg);
+  el('text',{x:X(12)-2,y:Y(20)-6,'text-anchor':'end',style:'fill:var(--ink)'},svg,'settled bank ≈ 20°');
+  R.mc.forEach((m,k)=>{
+    const d=m.roll.filter(p=>p[0]<=12).map((p,j)=>(j?'L':'M')+X(p[0]).toFixed(1)+' '+Y(Math.max(-60,Math.min(60,p[1]))).toFixed(1)).join(' ');
+    const pth=el('path',{d,fill:'none',stroke:css('--series'),'stroke-width':1.2,'stroke-opacity':0.55},svg);
+    const hit=el('path',{d,fill:'none',stroke:'transparent','stroke-width':10},svg);
+    hit.addEventListener('pointermove',e=>{pth.setAttribute('stroke-opacity',1);pth.setAttribute('stroke-width',2.5);showTip(e,`Throw ${k+1}<br>${m.launch.speed} m/s, nose ${m.launch.pitch}°, bank ${m.launch.roll}°<br>settled bank ${fmt(m.stats.roll,0)}°`);});
+    hit.addEventListener('pointerleave',()=>{pth.setAttribute('stroke-opacity',0.55);pth.setAttribute('stroke-width',1.2);hideTip();});
+  });
+}
+// slant
+{
+  const svg=document.getElementById('ch-slant'); const {X,Y}=axes(svg,[-12,22],[0,3.5],[-10,-5,0,5,10,15,20],[0,1,2,3],'fin splay (° outward)','turn radius (m)');
+  const pts=R.slant_sweep.map(s=>({x:s.fin_slant,y:s.radius,ok:s.roll_std<3 && s.glide>1.5,s}));
+  el('path',{d:pts.filter(p=>p.ok).map((p,j)=>(j?'L':'M')+X(p.x)+' '+Y(p.y)).join(' '),fill:'none',stroke:css('--series'),'stroke-width':2},svg);
+  for(const p of pts){
+    const cx=X(p.x), cy=Y(Math.min(3.5,p.y));
+    if(p.x===10) el('text',{x:cx,y:cy-12,'text-anchor':'middle',style:'fill:var(--ink)'},svg,'as built');
+    el('circle',{cx,cy,r:5,fill:p.ok?css('--series'):css('--paper'),stroke:css('--series'),'stroke-width':2},svg);
+    const h=el('circle',{cx,cy,r:14,fill:'transparent'},svg);
+    h.addEventListener('pointermove',e=>showTip(e,`Splay ${p.x}°<br>${p.ok?`radius ${fmt(p.s.radius,2)} m<br>glide ${fmt(p.s.glide,1)} : 1<br>sink ${fmt(p.s.sink,2)} m/s`:`spiral dive, glide ${fmt(p.s.glide,1)} : 1`}`));
+    h.addEventListener('pointerleave',hideTip);
+  }
+}
+// tab
+{
+  const svg=document.getElementById('ch-tab'); const {X,Y}=axes(svg,[-1,21],[-90,60],[0,5,10,15,20],[-90,-60,-30,0,30,60],'left tab bent up (°)','steady bank (°, + = right)');
+  el('line',{x1:X(-1),x2:X(21),y1:Y(0),y2:Y(0),stroke:css('--ink-2'),'stroke-width':1},svg);
+  el('rect',{x:X(4),y:Y(60),width:X(11)-X(4),height:Y(-90)-Y(60),fill:css('--series-soft')},svg);
+  el('text',{x:X(7.5),y:Y(52),'text-anchor':'middle',style:'fill:var(--ink)'},svg,'calm right spiral');
+  const pts=R.tab_sweep.map(s=>({x:s.tab_left,y:s.roll,s,ok:s.roll_std<3}));
+  for(const p of pts){
+    const cx=X(p.x), cy=Y(Math.max(-90,p.y));
+    el('circle',{cx,cy,r:5,fill:p.ok?css('--series'):css('--paper'),stroke:css('--series'),'stroke-width':2},svg);
+    const h=el('circle',{cx,cy,r:14,fill:'transparent'},svg);
+    const lab = p.x===0 ? 'nosedive, crashes in 1.7 s' : p.ok ? `bank ${fmt(p.y,0)}°, radius ${fmt(p.s.radius,1)} m, glide ${fmt(p.s.glide,1)} : 1` : `unsettled, wobbling bank`;
+    h.addEventListener('pointermove',e=>showTip(e,`Tab ${p.x}°<br>${lab}`)); h.addEventListener('pointerleave',hideTip);
+  }
+  el('text',{x:X(0)+8,y:Y(-74)+4,style:'fill:var(--ink)'},svg,'no tab: dives');
+}
+// ablation table
+{
+  const rows=[['spiral','As designed',true],['abl_noclip','No paper clip',false],['abl_notab','No half-flap',false],['abl_nofin','Fin folded flat',false],['abl_noslant','Fin not splayed',null]];
+  const out={spiral:'Calm 2.1 m spiral',abl_noclip:'Corkscrew dive, 0.45 m',abl_notab:'Nosedive',abl_nofin:'Tumbles',abl_noslant:'Flies, but a tight 1 m spiral that sinks 46% faster'};
+  const tb=document.querySelector('#abl tbody');
+  for(const [k,name,ok] of rows){
+    const F=R.flights[k]; const tr=document.createElement('tr');
+    const xs=F.traj.map(q=>q[1]), ys=F.traj.map(q=>q[2]);
+    const mnx=Math.min(...xs),mxx=Math.max(...xs),mny=Math.min(...ys),mxy=Math.max(...ys); const s=Math.max(mxx-mnx,mxy-mny,1);
+    const d=F.traj.map((q,j)=>(j?'L':'M')+(4+(q[1]-mnx)/s*52).toFixed(1)+' '+(56-(q[2]-mny)/s*52).toFixed(1)).join(' ');
+    tr.innerHTML=`<td>${name}</td><td><svg width="60" height="60" viewBox="0 0 60 60" aria-label="top view of path"><path d="${d}" fill="none" stroke="var(--series)" stroke-width="1.4"/></svg></td><td class="num">${fmt(F.stats.time,1)} s</td><td><span class="pill ${ok===false?'bad':'good'}">${out[k]}</span></td>`;
+    tb.appendChild(tr);
+  }
+}
+
+try { const N = await (await fetch('novelty.json')).json();
+  document.getElementById('nov-count').textContent = N.total;
+  document.getElementById('nov-list').innerHTML = Object.entries(N.sources).map(([s,l])=>`<div><b>${s}</b> (${l.length}): ${l.join(', ')}</div>`).join('');
+} catch(e) {}
+/* ---------- build steps (SVG diagrams) ---------- */
+const AH = `<defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah"/></marker></defs>`;
+const steps = [
+ {t:'Mark the spine lines', d:`Lay the sheet sideways (landscape). Along the top long edge, draw seven lines parallel to the edge at <span class="dim">20 mm</span> intervals (just over ¾ in). They end <span class="dim">140 mm</span> down, leaving a <span class="dim">76 mm</span> strip below.`,
+  svg:`<svg viewBox="0 0 420 300" class="diagram">${AH}
+   <rect x="40" y="30" width="340" height="236" class="paper"/>
+   ${[1,2,3,4,5,6,7].map(i=>`<line x1="40" x2="380" y1="${30+i*15.3}" y2="${30+i*15.3}" class="valley"/>`).join('')}
+   <line x1="392" x2="392" y1="30" y2="137" class="dimln"/><text x="398" y="88">7 × 20</text>
+   <line x1="392" x2="392" y1="137" y2="266" class="dimln"/><text x="398" y="205">76</text>
+   <line x1="40" x2="380" y1="282" y2="282" class="dimln"/><text x="210" y="296" text-anchor="middle">279 mm (11 in)</text>
+   <line x1="24" x2="24" y1="30" y2="266" class="dimln"/><text x="18" y="150" text-anchor="middle" transform="rotate(-90 18 150)">216 mm (8.5 in)</text>
+   <text x="210" y="22" text-anchor="middle" class="lbl">top edge = front of the plane</text></svg>`},
+ {t:'Roll the front edge seven times', d:`Fold the top edge down along the first line, then keep rolling the folded edge over on itself along each line, seven folds in all, always toward the same side (this side becomes the <b>underside</b>). Crease each fold hard with a fingernail. You now have a flat <span class="dim">76 × 279 mm</span> strip with a stiff 8-layer spine along the front.`,
+  svg:`<svg viewBox="0 0 420 300" class="diagram">${AH}
+   <text x="20" y="24" class="lbl">side view of the edge</text>
+   <path d="M60 90 L360 90" stroke="var(--ink)" stroke-width="2" fill="none"/>
+   <path d="M60 90 q-28 -2 -28 -14 q0 -12 28 -12 l40 0" stroke="var(--ink)" stroke-width="2" fill="none"/>
+   <path d="M100 64 q16 0 16 -12" class="arrow" marker-end="url(#ah)"/>
+   <text x="130" y="56">keep rolling ×7</text>
+   <text x="20" y="150" class="lbl">result, from above (underside up)</text>
+   <rect x="40" y="166" width="340" height="80" class="paper"/>
+   <rect x="40" y="166" width="340" height="21" class="roll"/>
+   <text x="210" y="181" text-anchor="middle" style="fill:var(--ink)">8-layer spine, 20 mm</text>
+   <line x1="392" x2="392" y1="166" y2="246" class="dimln"/><text x="398" y="210">76</text>
+   <line x1="40" x2="380" y1="262" y2="262" class="dimln"/><text x="210" y="278" text-anchor="middle">279 mm</text></svg>`},
+ {t:'Fold up the one fin', d:`Turn it spine-side down. Measure <span class="dim">70 mm</span> (2¾ in) in from the <b>right</b> end and fold that end straight <b>up</b>, to 90°, away from the rolled side. The flat part left over is the wing, <span class="dim">209 mm</span> wide. Only the right end gets a fin.`,
+  svg:`<svg viewBox="0 0 420 300" class="diagram">${AH}
+   <text x="20" y="24" class="lbl">from above, nose at top</text>
+   <rect x="40" y="40" width="340" height="80" class="paper"/>
+   <rect x="40" y="40" width="340" height="21" class="roll" opacity=".55"/>
+   <line x1="295" x2="295" y1="36" y2="124" class="valley"/>
+   <text x="337" y="96" text-anchor="middle" class="lbl">fin</text>
+   <line x1="295" x2="380" y1="134" y2="134" class="dimln"/><text x="337" y="148" text-anchor="middle">70 mm</text>
+   <line x1="40" x2="295" y1="134" y2="134" class="dimln"/><text x="167" y="148" text-anchor="middle">209 mm wing</text>
+   <text x="20" y="190" class="lbl">from the front</text>
+   <line x1="70" x2="300" y1="270" y2="270" stroke="var(--ink)" stroke-width="5"/>
+   <line x1="300" x2="300" y1="270" y2="190" stroke="var(--ink)" stroke-width="2.5"/>
+   <path d="M368 268 q0 -70 -60 -76" class="arrow" marker-end="url(#ah)"/>
+   <path d="M300 270 L370 270" class="ghost"/>
+   <text x="312" y="262">90°</text><text x="70" y="290">left tip</text><text x="270" y="290">right</text></svg>`},
+ {t:'Splay the fin 10°', d:`Look down from above. Keep the fin's front corner where it is and swing its <b>back</b> edge outward (to the right) by about <span class="dim">10°</span>, roughly 13 mm at the back. Pinch the base crease so it holds. This is your steering dial: more splay gives a wider circle.`,
+  svg:`<svg viewBox="0 0 420 300" class="diagram">${AH}
+   <text x="20" y="24" class="lbl">from above, nose at top</text>
+   <rect x="60" y="60" width="250" height="180" class="paper"/>
+   <rect x="60" y="60" width="250" height="40" class="roll"/>
+   <line x1="310" y1="60" x2="310" y2="240" class="ghost"/>
+   <line x1="310" y1="60" x2="341" y2="237" stroke="var(--ink)" stroke-width="5"/>
+   <path d="M310 190 A130 130 0 0 0 333 188" class="arrow"/>
+   <text x="348" y="196">10°</text>
+   <text x="356" y="110">fin, seen</text><text x="356" y="126">edge-on</text>
+   <text x="185" y="270" text-anchor="middle">back edge of fin moves outward</text></svg>`},
+ {t:'Bend up the half-flap', d:`On the back edge of the wing, crease a strip <span class="dim">15 mm</span> deep (⅝ in), but only from the <b>left</b> tip to the middle of the wing, <span class="dim">105 mm</span> long. Bend that strip <b>up</b> about <span class="dim">10°</span>, a gentle lift, not a sharp fold. Leave the right half flat.`,
+  svg:`<svg viewBox="0 0 420 300" class="diagram">${AH}
+   <text x="20" y="24" class="lbl">from above</text>
+   <rect x="40" y="40" width="300" height="110" class="paper"/>
+   <rect x="40" y="40" width="300" height="29" class="roll"/>
+   <rect x="40" y="128" width="150" height="22" class="tabf"/>
+   <line x1="40" x2="190" y1="128" y2="128" class="valley"/>
+   <line x1="190" x2="190" y1="128" y2="150" class="valley"/>
+   <line x1="40" x2="190" y1="166" y2="166" class="dimln"/><text x="115" y="180" text-anchor="middle">105 mm, left half only</text>
+   <text x="200" y="144">15 mm</text>
+   <line x1="340" x2="340" y1="40" y2="150" stroke="var(--ink)" stroke-width="5"/>
+   <text x="20" y="222" class="lbl">side view of the left half</text>
+   <rect x="40" y="250" width="40" height="7" class="roll"/>
+   <line x1="80" x2="250" y1="256" y2="256" stroke="var(--ink)" stroke-width="2"/>
+   <line x1="250" x2="300" y1="256" y2="247" stroke="var(--tab)" stroke-width="3"/>
+   <line x1="250" x2="304" y1="256" y2="256" class="ghost"/>
+   <text x="310" y="252">10° up</text><text x="40" y="284">nose</text></svg>`},
+ {t:'Clip the far-left corner', d:`Slide a small paper clip over the spine at the <b>left front</b> corner, the end opposite the fin. Push it on front-to-back, flush with the left tip. It counterweights the fin.`,
+  svg:`<svg viewBox="0 0 420 300" class="diagram">${AH}
+   <text x="20" y="24" class="lbl">from above</text>
+   <rect x="60" y="80" width="300" height="110" class="paper"/>
+   <rect x="60" y="80" width="300" height="29" class="roll"/>
+   <rect x="60" y="168" width="150" height="22" class="tabf"/>
+   <line x1="360" x2="360" y1="80" y2="190" stroke="var(--ink)" stroke-width="5"/>
+   <rect x="58" y="62" width="14" height="60" rx="7" class="clipf"/><rect x="61" y="70" width="8" height="40" rx="4" class="clipf"/>
+   <path d="M120 40 q-30 0 -44 18" class="arrow" marker-end="url(#ah)"/>
+   <text x="126" y="44">paper clip on the spine</text>
+   <text x="372" y="140">fin</text>
+   <text x="60" y="214">left tip</text></svg>`},
+ {t:'Check the balance point', d:`Rest the plane on a fingertip placed <span class="dim">18 mm</span> behind the front edge and <span class="dim">118 mm</span> from the left tip (a little left of the wing's middle). It should sit roughly level. If it tips back, roll the spine tighter. If it tips toward the fin, push the clip further onto the left corner.`,
+  svg:`<svg viewBox="0 0 420 300" class="diagram">${AH}
+   <text x="20" y="24" class="lbl">from above</text>
+   <rect x="40" y="60" width="300" height="110" class="paper"/>
+   <rect x="40" y="60" width="300" height="29" class="roll"/>
+   <rect x="40" y="148" width="150" height="22" class="tabf"/>
+   <line x1="340" x2="340" y1="60" y2="170" stroke="var(--ink)" stroke-width="5"/>
+   <rect x="38" y="44" width="14" height="60" rx="7" class="clipf"/>
+   <circle cx="210" cy="86" r="7" fill="var(--fold)"/><circle cx="210" cy="86" r="14" fill="none" stroke="var(--fold)" stroke-width="1.5"/>
+   <line x1="40" x2="210" y1="196" y2="196" class="dimln"/><text x="125" y="212" text-anchor="middle">118 mm from left tip</text>
+   <line x1="232" x2="232" y1="60" y2="86" class="dimln"/><text x="238" y="78">18 mm</text>
+   <text x="210" y="250" text-anchor="middle" class="lbl">balance here</text></svg>`},
+];
+document.getElementById('steps').innerHTML = steps.map((s,i)=>`<div class="step"><div class="txt"><div class="num">${i+1}</div><h3>${s.t}</h3><p>${s.d}</p></div><div>${s.svg}</div></div>`).join('');
+})();
+</script>
