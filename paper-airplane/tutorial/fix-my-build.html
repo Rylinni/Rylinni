@@ -1,0 +1,270 @@
+<title>Crooked Flag Fix-Up</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: a workshop manual laid on a self-healing cutting mat. Paper cards sit on a gridded mat; fold diagrams use origami line conventions. */
+:root{
+  --mat:#e4ece6; --mat-grid:#cfdcd3; --paper:#ffffff; --ink:#1b2621; --ink-2:#56645c; --rule:#c9d5cd;
+  --accent:#1f6b4a; --paper-back:#e3e8e4; --finger:#e8c2a8; --fold:#d9531e; --tab:#d9531e; --clip:#7d8a91; --roll:#b9c7be;
+  --series:#257de0; --series-soft:rgba(37,125,224,.18); --bad:#c23b3b; --good:#1f7a3a;
+  --f-display:"Bricolage Grotesque", "Avenir Next", "Segoe UI", sans-serif;
+  --f-body:"IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --f-mono:"IBM Plex Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --mat:#101a15; --mat-grid:#1a2a21; --paper:#18221d; --ink:#e6eee9; --ink-2:#9cada3; --rule:#2c3b33;
+  --accent:#5fc596; --paper-back:#2a3630; --finger:#8a6a58; --fold:#f07a45; --tab:#f07a45; --clip:#a9b5bb; --roll:#3a4c42;
+  --series:#338ced; --series-soft:rgba(51,140,237,.22); --bad:#eb6263; --good:#4cc46a; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --mat:#101a15; --mat-grid:#1a2a21; --paper:#18221d; --ink:#e6eee9; --ink-2:#9cada3; --rule:#2c3b33;
+  --accent:#5fc596; --paper-back:#2a3630; --finger:#8a6a58; --fold:#f07a45; --tab:#f07a45; --clip:#a9b5bb; --roll:#3a4c42;
+  --series:#338ced; --series-soft:rgba(51,140,237,.22); --bad:#eb6263; --good:#4cc46a; color-scheme:dark}
+body{background:var(--mat);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.55;
+  background-image:linear-gradient(var(--mat-grid) 1px,transparent 1px),linear-gradient(90deg,var(--mat-grid) 1px,transparent 1px);
+  background-size:24px 24px;}
+.wrap{max-width:1060px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:32px 64px;display:grid;gap:28px}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;margin:0;line-height:1.1}
+h1{font-size:clamp(2.4rem,6vw,4.2rem);font-weight:800;letter-spacing:-.02em}
+h2{font-size:clamp(1.6rem,3.4vw,2.2rem);font-weight:700}
+h3{font-size:1.15rem;font-weight:700}
+p{margin:0;max-width:66ch}
+.eyebrow{font-family:var(--f-mono);font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+.card{background:var(--paper);border:1px solid var(--rule);border-radius:6px;padding:24px;display:grid;gap:16px;min-width:0}
+.hero{display:grid;gap:14px}
+.lede{font-size:1.15rem;color:var(--ink-2)}
+.mono{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.stat{border-top:2px solid var(--ink);padding-top:8px;display:grid;gap:2px}
+.stat b{font-family:var(--f-display);font-size:1.7rem;font-weight:700;font-variant-numeric:tabular-nums}
+.stat span{font-size:.85rem;color:var(--ink-2)}
+.viewer{position:relative;border-radius:4px;overflow:hidden;background:var(--mat);border:1px solid var(--rule)}
+.viewer canvas{display:block;width:100%;height:440px;touch-action:none;cursor:grab}
+.viewer .hud{position:absolute;left:12px;top:10px;font-family:var(--f-mono);font-size:.78rem;color:var(--ink-2);pointer-events:none;line-height:1.5}
+.controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button{font:inherit;font-size:.9rem;border:1px solid var(--ink);background:transparent;color:var(--ink);padding:6px 12px;border-radius:999px;cursor:pointer}
+button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+button:focus-visible{outline:3px solid var(--fold);outline-offset:2px}
+.mode-note{font-size:.92rem;color:var(--ink-2);flex:1 1 280px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px}
+.feat{display:grid;gap:6px;padding:14px 0;border-top:1px solid var(--rule)}
+.feat .k{font-family:var(--f-mono);font-size:.78rem;color:var(--fold);letter-spacing:.06em;text-transform:uppercase}
+.chart{width:100%;height:auto;display:block;overflow:visible}
+.chart text{fill:var(--ink-2);font-family:var(--f-mono);font-size:11px}
+.chart .title{fill:var(--ink);font-family:var(--f-body);font-size:13px;font-weight:600}
+.chart .grid{stroke:var(--rule);stroke-width:1}
+.chart .axis{stroke:var(--ink-2);stroke-width:1}
+.tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--paper);font-family:var(--f-mono);font-size:.75rem;padding:6px 8px;border-radius:4px;z-index:20;max-width:260px}
+table{border-collapse:collapse;width:100%;font-size:.92rem}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--rule);vertical-align:middle}
+th{font-family:var(--f-mono);font-size:.74rem;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2);font-weight:500}
+td.num{font-family:var(--f-mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+.tbl{overflow-x:auto}
+.pill{display:inline-block;font-family:var(--f-mono);font-size:.74rem;padding:2px 8px;border-radius:999px;border:1px solid currentColor;white-space:normal;line-height:1.3}
+.pill.good{color:var(--good)} .pill.bad{color:var(--bad)}
+.legend{display:flex;flex-wrap:wrap;gap:18px;font-size:.85rem;color:var(--ink-2);align-items:center}
+.legend svg{vertical-align:middle;margin-right:6px}
+.steps{display:grid;gap:20px;counter-reset:none}
+.step{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:24px;align-items:center}
+@media (max-width:760px){.step{grid-template-columns:minmax(0,1fr)}}
+.fig{display:grid;gap:8px;min-width:0}
+.anim{width:100%;aspect-ratio:7/5;max-width:100%;display:block;background:var(--mat);border:1px solid var(--rule);border-radius:4px}
+.figbar{display:flex;flex-wrap:wrap;gap:6px}
+.figbar button{font-size:.8rem;padding:4px 10px}
+button:disabled{opacity:.4;cursor:default}
+.step .num{font-family:var(--f-display);font-weight:800;font-size:2.6rem;line-height:1;color:var(--fold)}
+.step .txt{display:grid;gap:10px;min-width:0}
+.step svg{width:100%;height:auto;display:block}
+.dim{font-family:var(--f-mono);font-size:.85rem;background:var(--mat);padding:1px 6px;border-radius:3px;white-space:nowrap}
+.diagram text{font-family:var(--f-mono);font-size:12px;fill:var(--ink-2)}
+.diagram .lbl{fill:var(--ink);font-family:var(--f-body);font-weight:600;font-size:13px}
+.diagram .paper{fill:var(--paper);stroke:var(--ink);stroke-width:1.5}
+.diagram .roll{fill:var(--roll);stroke:var(--ink);stroke-width:1.5}
+.diagram .valley{stroke:var(--fold);stroke-width:2;stroke-dasharray:8 5;fill:none}
+.diagram .mountain{stroke:var(--fold);stroke-width:2;stroke-dasharray:10 4 2 4;fill:none}
+.diagram .arrow{stroke:var(--fold);stroke-width:2;fill:none}
+.diagram .ah{fill:var(--fold)}
+.diagram .tabf{fill:var(--tab);fill-opacity:.25;stroke:var(--tab);stroke-width:1.5}
+.diagram .clipf{fill:none;stroke:var(--clip);stroke-width:2.5}
+.diagram .dimln{stroke:var(--ink-2);stroke-width:1}
+.diagram .ghost{fill:none;stroke:var(--ink-2);stroke-width:1;stroke-dasharray:3 3}
+.trouble td:first-child{font-weight:600}
+.small{font-size:.86rem;color:var(--ink-2)}
+.novel li{margin-bottom:6px}
+ul{margin:0;padding-left:20px;max-width:70ch}
+a{color:var(--accent)}
+@media (prefers-reduced-motion: reduce){*{scroll-behavior:auto}}
+</style>
+<div class="wrap">
+  <header class="hero">
+    <div class="eyebrow">Fix-up guide · for your build in progress</div>
+    <h1>Fixing your fin</h1>
+    <p class="lede">You have rolled the spine and folded the fin up on the template's straight line. That straight crease can't hold the 10° splay, so these steps re-crease it on a slant and then finish the plane.</p>
+  </header>
+  <section class="card" aria-labelledby="where-h">
+    <h2 id="where-h">Where your plane is now</h2>
+    <div class="grid2">
+      <div class="feat"><span class="k">Spine</span><p>Rolled 7 times. The last crease landed about 3/16 in off its printed line. That is fine: in the simulation, an error that size changes the circle by about a foot and keeps the same steady spiral. Step 7 adjusts the balance check for it.</p></div>
+      <div class="feat"><span class="k">Fin</span><p>Folded up on the straight printed line, 2¾ in from the right end, and curling over at the top. You will keep its front point and move only its back end ½ in further out.</p></div>
+    </div>
+  </section>
+  <section class="card" aria-labelledby="steps-h">
+    <h2 id="steps-h">Seven steps to finish</h2>
+    <div class="steps">
+<div class="step"><div class="txt"><div class="num">1</div><h3>Unfold the fin flat</h3><p>Fold the fin back down so the whole strip lies flat, printed side up, spine underneath. Smooth the old crease flat with your thumb. You will make a new crease in the next step, so a faint line left from the old one is fine.</p></div>
+  <div class="fig"><canvas class="anim" id="anim0" role="img" aria-label="Animation: Unfold the fin flat"></canvas>
+  <div class="diag" id="diag0" hidden></div>
+  <div class="figbar"><button type="button" id="ap0">Pause</button><button type="button" id="ar0">Replay</button><button type="button" id="ad0" hidden>-</button></div></div></div>
+<div class="step"><div class="txt"><div class="num">2</div><h3>Mark the new back point</h3><p>Find where the old crease meets the <b>back</b> edge of the wing (the edge with the half-flap strip). Measure <span class="dim">½ in</span> from there toward the <b>right</b> tip (the fin end) and make a pencil dot on the back edge. Leave the front end of the old crease alone: the new crease starts at that same point on the spine.</p></div>
+  <div class="fig"><canvas class="anim" id="anim1" role="img" aria-label="Animation: Mark the new back point"></canvas>
+  <div class="diag" id="diag1" hidden></div>
+  <div class="figbar"><button type="button" id="ap1">Pause</button><button type="button" id="ar1">Replay</button><button type="button" id="ad1" hidden>-</button></div></div></div>
+<div class="step"><div class="txt"><div class="num">3</div><h3>Crease the slanted line</h3><p>Lay a ruler from the front point to your new dot and crease hard along it with a fingernail, through all the layers of the spine. The grey line in the animation is your old crease. The new one starts at the same point and ends ½ in further out.</p></div>
+  <div class="fig"><canvas class="anim" id="anim2" role="img" aria-label="Animation: Crease the slanted line"></canvas>
+  <div class="diag" id="diag2" hidden></div>
+  <div class="figbar"><button type="button" id="ap2">Pause</button><button type="button" id="ar2">Replay</button><button type="button" id="ad2" hidden>-</button></div></div></div>
+<div class="step"><div class="txt"><div class="num">4</div><h3>Fold the fin back up on the new crease</h3><p>Fold the fin straight <b>up</b> along the new slanted crease and run a fingernail along it again. The back of the fin now sits ½ in further out than the front: that is the 10° splay, and the crease holds it. Pinch the front corner where the spine twists slightly. In your photo the fin was curling over: run it gently between thumb and finger until it is flat and stands straight up, because a curled fin acts like a rudder and tightens the turn.</p></div>
+  <div class="fig"><canvas class="anim" id="anim3" role="img" aria-label="Animation: Fold the fin back up on the new crease"></canvas>
+  <div class="diag" id="diag3" hidden></div>
+  <div class="figbar"><button type="button" id="ap3">Pause</button><button type="button" id="ar3">Replay</button><button type="button" id="ad3" hidden>-</button></div></div></div>
+<div class="step"><div class="txt"><div class="num">5</div><h3>Bend up the half-flap</h3><p>Your print already marks this: the shaded strip on the back edge, left half only. Crease along its dashed line and bend it <b>up</b> about 10°, a gentle lift.</p></div>
+  <div class="fig"><canvas class="anim" id="anim4" role="img" aria-label="Animation: Bend up the half-flap"></canvas>
+  <div class="diag" id="diag4" hidden></div>
+  <div class="figbar"><button type="button" id="ap4">Pause</button><button type="button" id="ar4">Replay</button><button type="button" id="ad4" hidden>-</button></div></div></div>
+<div class="step"><div class="txt"><div class="num">6</div><h3>Clip the far-left corner</h3><p>Slide the paper clip over the spine at the <b>left front</b> corner, the end opposite the fin, flush with the tip.</p></div>
+  <div class="fig"><canvas class="anim" id="anim5" role="img" aria-label="Animation: Clip the far-left corner"></canvas>
+  <div class="diag" id="diag5" hidden></div>
+  <div class="figbar"><button type="button" id="ap5">Pause</button><button type="button" id="ar5">Replay</button><button type="button" id="ad5" hidden>-</button></div></div></div>
+<div class="step"><div class="txt"><div class="num">7</div><h3>Balance it from your real front edge</h3><p>Your rolls drifted about 3/16 in, so ignore the printed crosshair's front-to-back position. Measure from the plane's actual front edge (the rolled spine): balance it on a fingertip <span class="dim">¾ in</span> behind that edge and <span class="dim">4⅝ in</span> from the left tip. It should sit roughly level. Tips back: squeeze the spine tighter. Tips toward the fin: push the clip further onto the left corner.</p></div>
+  <div class="fig"><canvas class="anim" id="anim6" role="img" aria-label="Animation: Balance it from your real front edge"></canvas>
+  <div class="diag" id="diag6" hidden></div>
+  <div class="figbar"><button type="button" id="ap6">Pause</button><button type="button" id="ar6">Replay</button><button type="button" id="ad6" hidden>-</button></div></div></div>
+    </div>
+  </section>
+  <section class="card" aria-labelledby="fly-h">
+    <h2 id="fly-h">First flights</h2>
+    <p>Push it forward level at a brisk walking pace (about 9 mph). It should glide about 20 ft, curving gently right. If it dives, bend the half-flap up a touch more. If it swoops up and stalls, flatten the flap a little. If it rolls left, the flap is too steep. If it corkscrews tightly right, check the clip and that the fin is flat and vertical.</p>
+    <p class="small">The full guide, with the physics tests, is the main Crooked Flag page.</p>
+  </section>
+</div>
+<script>
+(function(){
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+/* ---------- fold animations: tiny 3D paper renderer ---------- */
+const TH = 1.1;                       // drawn thickness per paper layer (mm, exaggerated so it reads)
+const ease = u => u<0?0:u>1?1:u*u*(3-2*u);
+const seg = (t,a,b) => ease((t-a)/(b-a));
+function quad(a,b,c,d,kind){ return {pts:[a,b,c,d],kind}; }
+function box(x0,x1,y0,y1,z0,z1,kind){
+  const P=(x,y,z)=>[x,y,z];
+  return [
+    quad(P(x0,y0,z1),P(x1,y0,z1),P(x1,y1,z1),P(x0,y1,z1),kind), quad(P(x0,y0,z0),P(x0,y1,z0),P(x1,y1,z0),P(x1,y0,z0),kind),
+    quad(P(x0,y0,z0),P(x1,y0,z0),P(x1,y0,z1),P(x0,y0,z1),kind), quad(P(x0,y1,z0),P(x0,y1,z1),P(x1,y1,z1),P(x1,y1,z0),kind),
+    quad(P(x0,y0,z0),P(x0,y0,z1),P(x0,y1,z1),P(x0,y1,z0),kind), quad(P(x1,y0,z0),P(x1,y1,z0),P(x1,y1,z1),P(x1,y0,z1),kind)];
+}
+const mapP = (polys,f) => polys.map(p=>({...p, pts:p.pts.map(f)}));
+// finished strip (after step 2): x 0..279 left→right, y 0 (nose) .. 76 (back), z up, spine underneath
+const SL = 76*Math.tan(10*Math.PI/180);   // crease slant: back end sits this far further out (mm)
+function plane({fin=0, tab=0, clip=null, sl=SL, oldCrease=false}={}){
+  const S=8*TH, out=[];
+  const ux=sl, uy=76, un=Math.hypot(ux,uy), u=[ux/un,uy/un,0], a=-fin*Math.PI/180, ca=Math.cos(a), sa=Math.sin(a);
+  const finMap = p => { // rotate about the slanted crease through (209,0,0)
+    const v=[p[0]-209,p[1],p[2]], d=u[0]*v[0]+u[1]*v[1], c=[u[1]*v[2], -u[0]*v[2], u[0]*v[1]-u[1]*v[0]];
+    return [209+v[0]*ca+c[0]*sa+u[0]*d*(1-ca), v[1]*ca+c[1]*sa+u[1]*d*(1-ca), v[2]*ca+c[2]*sa]; };
+  const tabMap = p => { let [x,y,z]=p; if (x>104.5+1e-6 || y<61-1e-6) return p; const b=tab*Math.PI/180; return [x, 61+(y-61)*Math.cos(b), z+(y-61)*Math.sin(b)]; };
+  if (fin===0){ // still flat: one piece, so no edge shows where the crease will go
+    out.push({pts:[[0,0,0],[279,0,0],[279,76,0],[104.5,76,0],[104.5,61,0],[0,61,0]],kind:'paper'});
+    out.push(...mapP([{pts:[[0,61,0],[104.5,61,0],[104.5,76,0],[0,76,0]],kind:tab>0?'tab':'paper'}],tabMap));
+    out.push(...box(0,279,0,20,-S,0,'roll').slice(1));
+    if(oldCrease) out.push({pts:[[209,0,0.3],[209,76,0.3]],kind:'oldcrease'});
+    return out; }
+  out.push({pts:[[0,0,0],[209,0,0],[209+sl,76,0],[104.5,76,0],[104.5,61,0],[0,61,0]],kind:'paper'});
+  out.push(...mapP([{pts:[[0,61,0],[104.5,61,0],[104.5,76,0],[0,76,0]],kind:tab>0?'tab':'paper'}],tabMap));
+  out.push(...box(0,209,0,20,-S,0,'roll').slice(1));
+  out.push(...mapP([{pts:[[209,0,0],[279,0,0],[279,76,0],[209+sl,76,0]],kind:'paper'}, ...box(209+sl*10/76,279,0,20,-S,0,'roll').slice(1)], finMap));
+  if (clip!=null){ const dy=clip; // clip: two flat wire loops straddling the spine at the left corner
+    const loop=(z,w)=>({pts:[[1,-14+dy,z],[1+w,-14+dy,z],[1+w,22+dy,z],[1,22+dy,z]],kind:'clip'});
+    out.push(loop(0.8,8), loop(-S-0.8,8), {pts:[[2.5,-9+dy,0.9],[7.5,-9+dy,0.9],[7.5,14+dy,0.9],[2.5,14+dy,0.9]],kind:'clip'}); }
+  return out;
+}
+
+const ANIMS = [
+{ az:2.45, el:0.62, dur:4, build:t=>plane({fin:90*(1-seg(t,0.15,0.7)), sl:0}) },
+{ az:-0.15, el:1.25, dur:4, build:t=>{ const o=plane({oldCrease:true});
+     if(seg(t,0.1,0.3)>0){ o.push({pts:[[209,-1,0.4]],kind:'dot'}); o.push({pts:[[209,-12,0]],kind:'label',text:'front point: keep',small:true}); }
+     const m=seg(t,0.4,0.75); if(m>0){ o.push({pts:[[209,79,0.4],[209+SL*m,79,0.4]],kind:'arc'}); o.push({pts:[[209+SL*m,77,0.4]],kind:'dot'}); }
+     if(m>=1) o.push({pts:[[209+SL+4,92,0]],kind:'label',text:'½ in toward the fin end',small:true});
+     return o; }},
+{ az:-0.15, el:1.25, dur:4, build:t=>{ const o=plane({oldCrease:true}); const u=seg(t,0.15,0.75);
+     o.push({pts:[[209,-1,0.4]],kind:'dot'}); o.push({pts:[[209+SL,77,0.4]],kind:'dot'});
+     if(u>0){ o.push({pts:[[209,0,0.5],[209+SL*u,76*u,0.5]],kind:'line'}); if(u<1) o.push({pts:[[209+SL*u,76*u,0.6]],kind:'pencil'}); }
+     return o; }},
+{ az:2.45, el:0.62, dur:5, build:t=>{ const o=plane({fin:90*seg(t,0.1,0.65)});
+     o.push({pts:[[209,0,0],[209,76,0],[209,76,70],[209,0,70]],kind:'ghostpoly'});
+     const g=seg(t,0.7,0.85); if(g>0){ const arc=[]; for(let k=0;k<=12;k++){const b=10*g*k/12*Math.PI/180; arc.push([209+76*Math.sin(b),76*Math.cos(b),0.5]);}
+       o.push({pts:arc,kind:'arc'}); o.push({pts:[[209+SL+8,84,0]],kind:'label',text:'10°'}); }
+     o.push({pts:[[209,-6,74]],kind:'label',text:'dashed: where your old fin stood',small:true}); return o; }},
+{ az:-0.95, el:0.32, dur:4, build:t=>plane({fin:90,tab:12*seg(t,0.2,0.7)}) },
+{ az:-0.7, el:0.6, dur:4, build:t=>plane({fin:90,tab:12,clip:-70*(1-seg(t,0.1,0.65))}) },
+{ az:-0.6, el:0.35, dur:5, build:t=>{
+   const cx=118.5, cy=19, e=Math.exp(-t*4.2), r=0.25*e*Math.sin(t*26), q=0.15*e*Math.cos(t*21);
+   const R=p=>{let x=p[0]-cx,y=p[1]-cy,z=p[2]+4; let y1=y*Math.cos(q)-z*Math.sin(q), z1=y*Math.sin(q)+z*Math.cos(q);
+     let x2=x*Math.cos(r)-z1*Math.sin(r), z2=x*Math.sin(r)+z1*Math.cos(r); return [x2+cx,y1+cy,z2-4];};
+   const o=mapP(plane({fin:90,tab:12,clip:0}),R);
+   o.push(...box(cx-7,cx+7,cy-7,cy+7,-90,-8.8-4,'finger')); o.push({pts:[[cx,cy,-8.6-4]],kind:'dot'}); return o; }}
+];
+function makeAnim(i){
+  const A=ANIMS[i], cv=document.getElementById('anim'+i), g=cv.getContext('2d');
+  const pb=document.getElementById('ap'+i), rb=document.getElementById('ar'+i), db=document.getElementById('ad'+i), dg=document.getElementById('diag'+i);
+  const ca=Math.cos(A.az), sa=Math.sin(A.az), ce=Math.cos(A.el), se=Math.sin(A.el);
+  const view=p=>{const x=p[0]*ca-p[1]*sa, y=p[0]*sa+p[1]*ca, z=p[2]; return [x, -(z*ce+y*se), y*ce-z*se];};
+  // fit: sample the whole animation once
+  let mn=[1e9,1e9], mx=[-1e9,-1e9];
+  for(let s=0;s<=20;s++) for(const P of A.build(s/20)) for(const p of P.pts){ const v=view(p); mn[0]=Math.min(mn[0],v[0]); mn[1]=Math.min(mn[1],v[1]); mx[0]=Math.max(mx[0],v[0]); mx[1]=Math.max(mx[1],v[1]); }
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let playing=!reduce, start=performance.now(), tHold=reduce?1:0, visible=false;
+  pb.textContent = playing?'Pause':'Play';
+  function render(t){
+    const W=cv.clientWidth, H=cv.clientHeight, dpr=devicePixelRatio||1;
+    if(cv.width!==Math.round(W*dpr)){cv.width=Math.round(W*dpr); cv.height=Math.round(H*dpr);}
+    g.setTransform(dpr,0,0,dpr,0,0); g.clearRect(0,0,W,H);
+    const pad=18, sc=Math.min((W-2*pad)/(mx[0]-mn[0]),(H-2*pad)/(mx[1]-mn[1]));
+    const ox=(W-(mx[0]-mn[0])*sc)/2-mn[0]*sc, oy=(H-(mx[1]-mn[1])*sc)/2-mn[1]*sc;
+    const C={paper:css('--paper'),back:css('--paper-back'),ink:css('--ink'),roll:css('--roll'),tab:css('--tab'),fold:css('--fold'),clip:css('--clip'),ink2:css('--ink-2'),finger:css('--finger')};
+    const items=A.build(t).map(P=>{const v=P.pts.map(view); return {...P,v,d:v.reduce((s,q)=>s+q[2],0)/v.length};});
+    const OVER=['line','pencil','dot','ghost','clip','ghostpoly','arc','label','oldcrease'];
+    const flat=items.filter(P=>!OVER.includes(P.kind)).sort((a,b)=>b.d-a.d);
+    const S=q=>[ox+q[0]*sc, oy+q[1]*sc];
+    for(const P of flat){
+      g.beginPath(); P.v.forEach((q,j)=>{const s=S(q); j?g.lineTo(s[0],s[1]):g.moveTo(s[0],s[1]);}); g.closePath();
+      let area=0; for(let j=0;j<P.v.length;j++){const a=P.v[j],b=P.v[(j+1)%P.v.length]; area+=a[0]*b[1]-b[0]*a[1];}
+      g.fillStyle = P.kind==='roll'?C.roll : P.kind==='tab'?C.tab : P.kind==='finger'?C.finger : (area<0?C.paper:C.back);
+      g.globalAlpha = P.kind==='tab'?0.55:1; g.fill(); g.globalAlpha=1;
+      g.strokeStyle=C.ink; g.lineWidth=1; g.stroke();
+    }
+    for(const P of items){
+      if(P.kind==='line'||P.kind==='ghost'){ g.beginPath(); const a=S(P.v[0]), b=S(P.v[1]); g.moveTo(a[0],a[1]); g.lineTo(b[0],b[1]);
+        g.setLineDash(P.kind==='line'?[7,5]:[3,3]); g.strokeStyle=P.kind==='line'?C.fold:C.ink2; g.lineWidth=P.kind==='line'?1.8:1; g.stroke(); g.setLineDash([]); }
+      else if(P.kind==='pencil'||P.kind==='dot'){ const a=S(P.v[0]); g.beginPath(); g.arc(a[0],a[1],P.kind==='dot'?5:4,0,7); g.fillStyle=C.fold; g.fill(); }
+      else if(P.kind==='ghostpoly'||P.kind==='arc'){ g.beginPath(); P.v.forEach((q,j)=>{const s=S(q); j?g.lineTo(s[0],s[1]):g.moveTo(s[0],s[1]);}); if(P.kind==='ghostpoly') g.closePath();
+        g.setLineDash(P.kind==='ghostpoly'?[4,4]:[]); g.strokeStyle=P.kind==='arc'?C.fold:C.ink2; g.lineWidth=P.kind==='arc'?2.5:1.2; g.stroke(); g.setLineDash([]); }
+      else if(P.kind==='oldcrease'){ const a=S(P.v[0]), b=S(P.v[1]); g.beginPath(); g.moveTo(a[0],a[1]); g.lineTo(b[0],b[1]); g.strokeStyle=C.ink2; g.lineWidth=1.6; g.stroke(); }
+      else if(P.kind==='label'){ const a=S(P.v[0]); g.font=(P.small?'12px ':'600 15px ')+getComputedStyle(document.body).fontFamily; g.fillStyle=P.small?C.ink2:C.fold; g.textAlign='center'; g.fillText(P.text,a[0],a[1]); }
+      else if(P.kind==='clip'){ g.beginPath(); P.v.forEach((q,j)=>{const s=S(q); j?g.lineTo(s[0],s[1]):g.moveTo(s[0],s[1]);}); g.closePath(); g.strokeStyle=C.clip; g.lineWidth=2.4; g.lineJoin='round'; g.stroke(); }
+    }
+  }
+  function tick(now){
+    if(!visible) return;
+    let t = tHold;
+    if(playing){ const cyc=A.dur+1.4; const el=((now-start)/1000)%cyc; t=Math.min(1,el/A.dur); tHold=t; }
+    render(t); requestAnimationFrame(tick);
+  }
+  new IntersectionObserver(es=>{ const v=es[0].isIntersecting; if(v&&!visible){visible=true; requestAnimationFrame(tick);} visible=v; }).observe(cv);
+  pb.onclick=()=>{ playing=!playing; pb.textContent=playing?'Pause':'Play'; if(playing) start=performance.now()-tHold*A.dur*1000; };
+  rb.onclick=()=>{ start=performance.now(); tHold=0; if(!playing){playing=true; pb.textContent='Pause';} };
+  db.onclick=()=>{ const show=dg.hidden; dg.hidden=!show; cv.hidden=show; db.setAttribute('aria-pressed',show); db.textContent=show?'Animation':'Measured diagram'; pb.disabled=rb.disabled=show; if(!show){visible=false; requestAnimationFrame(()=>{visible=true;requestAnimationFrame(tick);});} };
+  render(tHold);
+}
+
+ANIMS.forEach((_,i)=>makeAnim(i));
+})();
+</script>
