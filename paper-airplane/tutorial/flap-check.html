@@ -99,12 +99,12 @@ a{color:var(--accent)}
   <header class="hero">
     <div class="eyebrow">Crooked Flag · flap check</div>
     <h1>Your flap vs. the ideal</h1>
-    <p class="lede">The half-flap is the strip along the back edge, on the paper-clip half of the wing. In your table photo it looks bent down steeply. It should tilt up just a little.</p>
+    <p class="lede">The half-flap is the strip along the back edge, on the paper-clip half of the wing. Yours is bent up, which is the right direction, but steeply. It should tilt up just a little: about 10°, so its back edge sits about ⅛ in above the wing.</p>
   </header>
   <section class="card" aria-labelledby="w-h">
     <h2 id="w-h">Seen from behind, low</h2>
     <div class="cmp">
-      <div style="display:grid;gap:8px;min-width:0"><span class="tag y">Yours, as I read your photos</span><div class="fig"><div class="small"><b>Flap bent down about 60°</b></div><canvas class="anim" id="anim0" role="img" aria-label="Flap bent down about 60°"></canvas>
+      <div style="display:grid;gap:8px;min-width:0"><span class="tag y">Yours, as I read your photos</span><div class="fig"><div class="small"><b>Flap bent up steeply, about 50°</b></div><canvas class="anim" id="anim0" role="img" aria-label="Flap bent up steeply, about 50°"></canvas>
   <div class="diag" id="diag0" hidden></div><div class="figbar"><button type="button" id="ap0" hidden>-</button><button type="button" id="ar0" hidden>-</button><button type="button" id="ad0" hidden>-</button></div></div></div>
       <div style="display:grid;gap:8px;min-width:0"><span class="tag i">Ideal</span><div class="fig"><div class="small"><b>Flap tilted up about 10°</b></div><canvas class="anim" id="anim1" role="img" aria-label="Flap tilted up about 10°"></canvas>
   <div class="diag" id="diag1" hidden></div><div class="figbar"><button type="button" id="ap1" hidden>-</button><button type="button" id="ar1" hidden>-</button><button type="button" id="ad1" hidden>-</button></div></div></div>
@@ -114,7 +114,7 @@ a{color:var(--accent)}
     <h2 id="s-h">Seen from the clip end, at table height</h2>
     <p>This is the easiest way to check yours: put your eye level with the table and look at the plane from the paper-clip end. The nose is on the right. (The fin is left out of these side views so the wing edge is easy to see.)</p>
     <div class="cmp">
-      <div style="display:grid;gap:8px;min-width:0"><span class="tag y">Yours</span><div class="fig"><div class="small"><b>Side view: flap hangs down</b></div><canvas class="anim" id="anim2" role="img" aria-label="Side view: flap hangs down"></canvas>
+      <div style="display:grid;gap:8px;min-width:0"><span class="tag y">Yours</span><div class="fig"><div class="small"><b>Side view: flap sticks up steeply</b></div><canvas class="anim" id="anim2" role="img" aria-label="Side view: flap sticks up steeply"></canvas>
   <div class="diag" id="diag2" hidden></div><div class="figbar"><button type="button" id="ap2" hidden>-</button><button type="button" id="ar2" hidden>-</button><button type="button" id="ad2" hidden>-</button></div></div></div>
       <div style="display:grid;gap:8px;min-width:0"><span class="tag i">Ideal</span><div class="fig"><div class="small"><b>Side view: flap barely raised</b></div><canvas class="anim" id="anim3" role="img" aria-label="Side view: flap barely raised"></canvas>
   <div class="diag" id="diag3" hidden></div><div class="figbar"><button type="button" id="ap3" hidden>-</button><button type="button" id="ar3" hidden>-</button><button type="button" id="ad3" hidden>-</button></div></div></div>
@@ -123,7 +123,7 @@ a{color:var(--accent)}
   <section class="card" aria-labelledby="f-h">
     <h2 id="f-h">The fix</h2>
     <div class="cmp">
-      <div style="display:grid;gap:10px;min-width:0"><p>1. Press the flap flat, back in line with the wing.</p><p>2. Lift only its back edge about ⅛ in, a pencil's thickness, above the wing. That is the whole bend.</p><p>3. Leave the other half of the back edge (the fin half) flat.</p><p class="small">The angles in your plane are my estimate from the photos, so if yours looks different from the left-hand pictures, match it to the right-hand ones anyway.</p></div>
+      <div style="display:grid;gap:10px;min-width:0"><p>1. Press the flap down flat, back in line with the wing.</p><p>2. Lift only its back edge about ⅛ in, a pencil's thickness, above the wing. That is the whole bend.</p><p>3. Leave the other half of the back edge (the fin half) flat.</p><p class="small">The angle of your flap is my estimate from your photos. Whatever it is now, match it to the right-hand pictures.</p></div>
       <div class="fig"><div class="small"><b>Flatten, then lift slightly</b></div><canvas class="anim" id="anim4" role="img" aria-label="Flatten, then lift slightly"></canvas>
   <div class="diag" id="diag4" hidden></div><div class="figbar"><button type="button" id="ap4" hidden>-</button><button type="button" id="ar4" hidden>-</button><button type="button" id="ad4" hidden>-</button></div></div>
     </div>
@@ -169,20 +169,18 @@ function plane({fin=0, tab=0, clip=null}={}){
 }
 
 const ANIMS = [
-{ az:2.55, el:0.3, dur:3, build:t=>{ const o=plane({fin:90,tab:-60,clip:0});
+{ az:2.55, el:0.3, dur:3, build:t=>{ const o=plane({fin:90,tab:50,clip:0});
   o.push({pts:[[60,-14,4]],kind:'label',text:'spine (thick front edge)',small:true});
   o.push({pts:[[30,96,0]],kind:'label',text:'half-flap',small:true});
-  o.push({pts:[[40,30,22]],kind:'label',text:'clip end = left wing',small:true});
   o.push({pts:[[250,-14,80]],kind:'label',text:'fin',small:true}); return o; } },
 { az:2.55, el:0.3, dur:3, build:t=>{ const o=plane({fin:90,tab:10,clip:0});
   o.push({pts:[[60,-14,4]],kind:'label',text:'spine (thick front edge)',small:true});
   o.push({pts:[[30,96,0]],kind:'label',text:'half-flap',small:true});
-  o.push({pts:[[40,30,22]],kind:'label',text:'clip end = left wing',small:true});
   o.push({pts:[[250,-14,80]],kind:'label',text:'fin',small:true}); return o; } },
-{ az:1.5708, el:0.05, dur:3, build:t=>{ const o=plane({fin:90,tab:-60,clip:0}).filter(P=>!P.pts.some(p=>p[2]>6)); o.push({pts:[[0,38,24]],kind:'label',text:'bent down ~60°'}); o.push({pts:[[0,4,16]],kind:'label',text:'nose →',small:true}); return o; } },
-{ az:1.5708, el:0.05, dur:3, build:t=>{ const o=plane({fin:90,tab:10,clip:0}).filter(P=>!P.pts.some(p=>p[2]>6)); o.push({pts:[[0,38,24]],kind:'label',text:'up 10° (≈⅛ in)'}); o.push({pts:[[0,4,16]],kind:'label',text:'nose →',small:true}); return o; } },
+{ az:1.5708, el:0.05, dur:3, build:t=>{ const o=plane({fin:90,tab:50,clip:0}).filter(P=>!P.pts.some(p=>p[2]>6 && p[0]>150)); o.push({pts:[[0,38,24]],kind:'label',text:'bent up ~50°'}); o.push({pts:[[0,4,16]],kind:'label',text:'nose →',small:true}); return o; } },
+{ az:1.5708, el:0.05, dur:3, build:t=>{ const o=plane({fin:90,tab:10,clip:0}).filter(P=>!P.pts.some(p=>p[2]>6 && p[0]>150)); o.push({pts:[[0,38,24]],kind:'label',text:'up 10° (≈⅛ in)'}); o.push({pts:[[0,4,16]],kind:'label',text:'nose →',small:true}); return o; } },
 { az:1.5708, el:0.05, dur:6, build:t=>{ const a=seg(t,0.1,0.45), b=seg(t,0.55,0.85);
-   const tab = -60*(1-a) + 10*b; const o=plane({fin:90,tab,clip:0}).filter(P=>!P.pts.some(p=>p[2]>6));
+   const tab = 50*(1-a) + 10*b; const o=plane({fin:90,tab,clip:0}).filter(P=>!P.pts.some(p=>p[2]>6 && p[0]>150));
    o.push({pts:[[0,38,24]],kind:'label',text: (t<0.5?'1. flatten it':'2. lift ~1/8 in')});
    o.push({pts:[[0,4,16]],kind:'label',text:'nose →',small:true}); return o; }}
 ];
