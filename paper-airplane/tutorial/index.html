@@ -195,7 +195,7 @@ a{color:var(--accent)}
       <tr><td>Noses straight down</td><td>Bend the left tab up a little more (toward 10°). Check that the spine is rolled tight, all seven turns.</td></tr>
       <tr><td>Swoops up, stalls, drops</td><td>Flatten the tab slightly. Throw softer and level.</td></tr>
       <tr><td>Rolls over to the left</td><td>Tab is too steep (past about 12°). Flatten it a few degrees.</td></tr>
-      <tr><td>Corkscrews tightly to the right</td><td>Check the clip is on the far left corner. Splay the fin's back edge out more (15–20° widens the circle).</td></tr>
+      <tr><td>Corkscrews tightly to the right</td><td>Check the clip is on the far left corner. Re-crease the fin with its back end further out: about ¾ in out gives 15°, about 1 in gives 20°, and each widens the circle.</td></tr>
       <tr><td>Wobbles side to side</td><td>Make the fin a true 90° and flat, not curled.</td></tr>
     </tbody></table></div>
   </section>
@@ -429,22 +429,21 @@ const steps = [
    <text x="210" y="181" text-anchor="middle" style="fill:var(--ink)">8-layer spine, ~¾ in</text>
    <line x1="392" x2="392" y1="166" y2="246" class="dimln"/><text x="398" y="210">3"</text>
    <line x1="40" x2="380" y1="262" y2="262" class="dimln"/><text x="210" y="278" text-anchor="middle">11 in</text></svg>`},
- {t:'Fold up the one fin', d:`Turn it spine-side down. Measure <span class="dim">2¾ in</span> in from the <b>right</b> end and fold that end straight <b>up</b>, to 90°, away from the rolled side. The flat part left over is the wing, <span class="dim">8¼ in</span> wide. Only the right end gets a fin.`,
+ {t:'Crease the fin line on a slant', d:`Turn it spine-side down. Make two marks: on the front edge (the spine), <span class="dim">2¾ in</span> from the <b>right</b> end; on the back edge, <span class="dim">2¼ in</span> from the right end, so ½ in further out. Lay a ruler across both marks and crease hard along it. The slant is what will splay the fin 10° in the next step, so a straight crease will not work.`,
   svg:`<svg viewBox="0 0 420 300" class="diagram">${AH}
    <text x="20" y="24" class="lbl">from above, nose at top</text>
-   <rect x="40" y="40" width="340" height="80" class="paper"/>
-   <rect x="40" y="40" width="340" height="21" class="roll" opacity=".55"/>
-   <line x1="295" x2="295" y1="36" y2="124" class="valley"/>
-   <text x="337" y="96" text-anchor="middle" class="lbl">fin</text>
-   <line x1="295" x2="380" y1="134" y2="134" class="dimln"/><text x="337" y="148" text-anchor="middle">2¾ in</text>
-   <line x1="40" x2="295" y1="134" y2="134" class="dimln"/><text x="167" y="148" text-anchor="middle">8¼ in wing</text>
-   <text x="20" y="190" class="lbl">from the front</text>
-   <line x1="70" x2="300" y1="270" y2="270" stroke="var(--ink)" stroke-width="5"/>
-   <line x1="300" x2="300" y1="270" y2="190" stroke="var(--ink)" stroke-width="2.5"/>
-   <path d="M368 268 q0 -70 -60 -76" class="arrow" marker-end="url(#ah)"/>
-   <path d="M300 270 L370 270" class="ghost"/>
-   <text x="312" y="262">90°</text><text x="70" y="290">left tip</text><text x="270" y="290">right</text></svg>`},
- {t:'Splay the fin 10°', d:`Look down from above. Keep the fin's front corner where it is and swing its <b>back</b> edge outward (to the right) by about <span class="dim">10°</span>, roughly ½ in at the back. Pinch the base crease so it holds. This is your steering dial: more splay gives a wider circle.`,
+   <rect x="40" y="60" width="340" height="150" class="paper"/>
+   <rect x="40" y="60" width="340" height="38" class="roll" opacity=".55"/>
+   <line x1="290" x2="290" y1="60" y2="210" class="ghost"/>
+   <line x1="290" x2="316" y1="56" y2="214" class="valley"/>
+   <circle cx="290" cy="60" r="4" fill="var(--fold)"/><circle cx="316" cy="210" r="4" fill="var(--fold)"/>
+   <line x1="290" x2="380" y1="44" y2="44" class="dimln"/><text x="335" y="38" text-anchor="middle">2¾ in at front</text>
+   <line x1="316" x2="380" y1="228" y2="228" class="dimln"/><text x="348" y="244" text-anchor="middle">2¼ in at back</text>
+   <text x="200" y="244" text-anchor="end">½ in further out →</text>
+   <text x="350" y="146" text-anchor="middle" class="lbl">fin</text>
+   <text x="160" y="146" text-anchor="middle" class="lbl">wing</text>
+   <text x="40" y="280">dotted line: a straight crease, for comparison</text></svg>`},
+ {t:'Fold the fin up', d:`Fold the right end straight <b>up</b> to 90° along the slanted crease, away from the rolled side, and run a fingernail along it again. Because the crease is slanted, the fin's back edge ends up ½ in further out than its front: that is the 10° splay, and the crease holds it there. The spine twists a little at the fin's front corner; pinch it there so it sets. Check from behind that the fin stands straight up, not leaning.`,
   svg:`<svg viewBox="0 0 420 300" class="diagram">${AH}
    <text x="20" y="24" class="lbl">from above, nose at top</text>
    <rect x="60" y="60" width="250" height="180" class="paper"/>
@@ -454,7 +453,7 @@ const steps = [
    <path d="M310 190 A130 130 0 0 0 333 188" class="arrow"/>
    <text x="348" y="196">10°</text>
    <text x="356" y="110">fin, seen</text><text x="356" y="126">edge-on</text>
-   <text x="185" y="270" text-anchor="middle">back edge of fin moves outward</text></svg>`},
+   <text x="185" y="270" text-anchor="middle">the slanted crease sets the angle</text></svg>`},
  {t:'Bend up the half-flap', d:`On the back edge of the wing, crease a strip <span class="dim">⅝ in</span> deep, but only from the <b>left</b> tip to the middle of the wing, <span class="dim">4⅛ in</span> long. Bend that strip <b>up</b> about <span class="dim">10°</span>, a gentle lift, not a sharp fold. Leave the right half flat.`,
   svg:`<svg viewBox="0 0 420 300" class="diagram">${AH}
    <text x="20" y="24" class="lbl">from above</text>
@@ -516,16 +515,22 @@ function box(x0,x1,y0,y1,z0,z1,kind){
 }
 const mapP = (polys,f) => polys.map(p=>({...p, pts:p.pts.map(f)}));
 // finished strip (after step 2): x 0..279 left→right, y 0 (nose) .. 76 (back), z up, spine underneath
-function plane({fin=0, splay=0, tab=0, clip=null}={}){
+const SL = 76*Math.tan(10*Math.PI/180);   // crease slant: back end sits this far further out (mm)
+function plane({fin=0, tab=0, clip=null}={}){
   const S=8*TH, out=[];
-  const finMap = p => { let [x,y,z]=p; if (x<=209+1e-6) return p;
-    const u=x-209, a=fin*Math.PI/180; let X=209+u*Math.cos(a)-z*Math.sin(a), Z=u*Math.sin(a)+z*Math.cos(a);
-    const f=splay*Math.PI/180, X2=209+(X-209)*Math.cos(f)+y*Math.sin(f), Y2=-(X-209)*Math.sin(f)+y*Math.cos(f); return [X2,Y2,Z]; };
+  const ux=SL, uy=76, un=Math.hypot(ux,uy), u=[ux/un,uy/un,0], a=-fin*Math.PI/180, ca=Math.cos(a), sa=Math.sin(a);
+  const finMap = p => { // rotate about the slanted crease through (209,0,0)
+    const v=[p[0]-209,p[1],p[2]], d=u[0]*v[0]+u[1]*v[1], c=[u[1]*v[2], -u[0]*v[2], u[0]*v[1]-u[1]*v[0]];
+    return [209+v[0]*ca+c[0]*sa+u[0]*d*(1-ca), v[1]*ca+c[1]*sa+u[1]*d*(1-ca), v[2]*ca+c[2]*sa]; };
   const tabMap = p => { let [x,y,z]=p; if (x>104.5+1e-6 || y<61-1e-6) return p; const b=tab*Math.PI/180; return [x, 61+(y-61)*Math.cos(b), z+(y-61)*Math.sin(b)]; };
-  out.push({pts:[[0,0,0],[209,0,0],[209,76,0],[104.5,76,0],[104.5,61,0],[0,61,0]],kind:'paper'});
+  if (fin===0){ // still flat: one piece, so no edge shows where the crease will go
+    out.push({pts:[[0,0,0],[279,0,0],[279,76,0],[104.5,76,0],[104.5,61,0],[0,61,0]],kind:'paper'});
+    out.push(...mapP([{pts:[[0,61,0],[104.5,61,0],[104.5,76,0],[0,76,0]],kind:tab>0?'tab':'paper'}],tabMap));
+    out.push(...box(0,279,0,20,-S,0,'roll').slice(1)); return out; }
+  out.push({pts:[[0,0,0],[209,0,0],[209+SL,76,0],[104.5,76,0],[104.5,61,0],[0,61,0]],kind:'paper'});
   out.push(...mapP([{pts:[[0,61,0],[104.5,61,0],[104.5,76,0],[0,76,0]],kind:tab>0?'tab':'paper'}],tabMap));
   out.push(...box(0,209,0,20,-S,0,'roll').slice(1));
-  out.push(...mapP([{pts:[[209,0,0],[279,0,0],[279,76,0],[209,76,0]],kind:'paper'}, ...box(209,279,0,20,-S,0,'roll').slice(1)], finMap));
+  out.push(...mapP([{pts:[[209,0,0],[279,0,0],[279,76,0],[209+SL,76,0]],kind:'paper'}, ...box(209+SL*10/76,279,0,20,-S,0,'roll').slice(1)], finMap));
   if (clip!=null){ const dy=clip; // clip: two flat wire loops straddling the spine at the left corner
     const loop=(z,w)=>({pts:[[1,-14+dy,z],[1+w,-14+dy,z],[1+w,22+dy,z],[1,22+dy,z]],kind:'clip'});
     out.push(loop(0.8,8), loop(-S-0.8,8), {pts:[[2.5,-9+dy,0.9],[7.5,-9+dy,0.9],[7.5,14+dy,0.9],[2.5,14+dy,0.9]],kind:'clip'}); }
@@ -547,25 +552,32 @@ const ANIMS = [
    const n=k+1, bnd=box(0,279,h-20,h,0,n*TH,'roll');
    const rot=p=>{const d=h-p[1], z=p[2]; return [p[0], h-d*Math.cos(th)-z*Math.sin(th), -d*Math.sin(th)+z*Math.cos(th)];};
    o.push(...mapP(bnd,rot)); return o; }},
- { // 3: fold the fin up
-   az:-0.5, el:0.5, dur:4, build:t=>plane({fin:90*seg(t,0.15,0.75)}) },
- { // 4: splay
-   az:2.45, el:0.62, dur:5, build:t=>{ const s=10*seg(t,0.2,0.7); const o=plane({fin:90,splay:s});
+ { // 3: crease the slanted fin line
+   az:-0.15, el:1.25, dur:5, build:t=>{ const o=plane({});
+     const m1=seg(t,0.05,0.2), m2=seg(t,0.25,0.4), u=seg(t,0.45,0.85);
+     o.push({pts:[[209,0,0.3],[209,76,0.3]],kind:'ghost'});
+     if(m1>0) { o.push({pts:[[209,-1,0.4]],kind:'dot'}); o.push({pts:[[209,-12,0]],kind:'label',text:'2¾ in',small:true}); }
+     if(m2>0) { o.push({pts:[[209+SL,77,0.4]],kind:'dot'}); o.push({pts:[[209+SL+4,92,0]],kind:'label',text:'2¼ in (½ in further out)',small:true}); }
+     if(u>0) { o.push({pts:[[209,0,0.5],[209+SL*u,76*u,0.5]],kind:'line'}); if(u<1) o.push({pts:[[209+SL*u,76*u,0.6]],kind:'pencil'}); }
+     return o; }},
+ { // 4: fold up along the slanted crease; the splay appears by itself
+   az:2.45, el:0.62, dur:5, build:t=>{ const f=90*seg(t,0.1,0.65); const o=plane({fin:f});
      o.push({pts:[[209,0,0],[209,76,0],[209,76,70],[209,0,70]],kind:'ghostpoly'});
-     const arc=[]; for(let k=0;k<=12;k++){const a=s*k/12*Math.PI/180; arc.push([209+76*Math.sin(a),76*Math.cos(a),0.5]);}
-     if(s>0.3){ o.push({pts:arc,kind:'arc'}); o.push({pts:[[209+76*Math.sin(s*Math.PI/180)+6,80,0]],kind:'label',text:Math.round(s)+'°'}); }
-     o.push({pts:[[209,-6,74]],kind:'label',text:'front of fin stays put',small:true});
+     const g=seg(t,0.7,0.85);
+     if(g>0){ const arc=[]; for(let k=0;k<=12;k++){const b=10*g*k/12*Math.PI/180; arc.push([209+76*Math.sin(b),76*Math.cos(b),0.5]);}
+       o.push({pts:arc,kind:'arc'}); o.push({pts:[[209+SL+8,84,0]],kind:'label',text:'10°'}); }
+     o.push({pts:[[209,-6,74]],kind:'label',text:'dashed: where a straight crease would put it',small:true});
      return o; }},
  { // 5: half-flap
-   az:-0.95, el:0.32, dur:4, build:t=>plane({fin:90,splay:10,tab:12*seg(t,0.2,0.7)}) },
+   az:-0.95, el:0.32, dur:4, build:t=>plane({fin:90,tab:12*seg(t,0.2,0.7)}) },
  { // 6: clip
-   az:-0.7, el:0.6, dur:4, build:t=>plane({fin:90,splay:10,tab:12,clip:-70*(1-seg(t,0.1,0.65))}) },
+   az:-0.7, el:0.6, dur:4, build:t=>plane({fin:90,tab:12,clip:-70*(1-seg(t,0.1,0.65))}) },
  { // 7: balance on a fingertip
    az:-0.6, el:0.35, dur:5, build:t=>{
    const cx=118.5, cy=17.8, e=Math.exp(-t*4.2), r=0.25*e*Math.sin(t*26), q=0.15*e*Math.cos(t*21);
    const R=p=>{let x=p[0]-cx,y=p[1]-cy,z=p[2]+4; let y1=y*Math.cos(q)-z*Math.sin(q), z1=y*Math.sin(q)+z*Math.cos(q);
      let x2=x*Math.cos(r)-z1*Math.sin(r), z2=x*Math.sin(r)+z1*Math.cos(r); return [x2+cx,y1+cy,z2-4];};
-   const o=mapP(plane({fin:90,splay:10,tab:12,clip:0}),R);
+   const o=mapP(plane({fin:90,tab:12,clip:0}),R);
    o.push(...box(cx-7,cx+7,cy-7,cy+7,-90,-8.8-4,'finger')); o.push({pts:[[cx,cy,-8.6-4]],kind:'dot'}); return o; }},
 ];
 function makeAnim(i){
