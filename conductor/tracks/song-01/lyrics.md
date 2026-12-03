@@ -7,7 +7,8 @@ Machine transcription (Whisper), cleaned up by hand. Whisper struggles with sing
 
 ## Decisions so far
 - **Hook / chorus:** Idea A, "say you love me".
-- **Mood:** bright over sad. Bouncy, major-key music (A major) under heartbreak lyrics, like "Hey Ya!".
+- **Key:** F# major (the hook lands on F#). The earlier "A major" guess was wrong.
+- **Mood:** bright over sad. Bouncy, major-key music under heartbreak lyrics, like "Hey Ya!".
 
 ## Musical read across all memos
 - **Tempo:** every memo sits around **110–117 BPM**. That's consistent, so it's probably the song's natural speed.
