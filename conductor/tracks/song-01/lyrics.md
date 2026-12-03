@@ -5,12 +5,16 @@ Machine transcription (Whisper), cleaned up by hand. Whisper struggles with sing
 - `[hum]` = melody with no words yet
 - Repeats are kept on purpose; they're part of the song
 
+## Decisions so far
+- **Hook / chorus:** Idea A, "say you love me".
+- **Mood:** bright over sad. Bouncy, major-key music (A major) under heartbreak lyrics, like "Hey Ya!".
+
 ## Musical read across all memos
 - **Tempo:** every memo sits around **110–117 BPM**. That's consistent, so it's probably the song's natural speed.
 - **Key center:** the melodies hover around **G#/A**. The best guesses are **Ab minor** or **A major**, and the pitch drifts between them, as hummed memos do. Deciding major (bouncy) vs minor (moody) is an open choice.
 - **Range:** about G3–D4 in the main melodies. A comfortable, mid-range part of your voice.
 
-## Idea A: "Say you love me" (the hook). Appears in memos 79, 81, 82, 83
+## Idea A: "Say you love me" (THE HOOK, confirmed). Appears in memos 79, 81, 82, 83
 The strongest and most repeated idea. Push-pull: you want to hear it, you don't believe it.
 
 > You can try to say you love me (x4)
