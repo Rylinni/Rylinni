@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { ControlBar, useAutoHide } from "../components/Controls";
+import { ControlBar, navFromKey, ScreenButtons, useAutoHide } from "../components/Controls";
 import { Stage } from "../components/Stage";
 import { usePref } from "../lib/prefs";
 import { navigate } from "../lib/router";
@@ -8,7 +8,8 @@ import { keepScreenOn } from "../lib/wakelock";
 
 /** A screen that just shows Jamie: TV browser, iPad, laptop. */
 export function StagePage({ roomId }: { roomId: string }) {
-  const { state } = useRoom(roomId, "stage");
+  const { state, send } = useRoom(roomId, "stage");
+  const nav = (command: import("../../../shared/protocol").NavCommand) => send({ type: "screen", command });
   const [captions, setCaptions] = usePref("captions", true);
   const { visible, poke } = useAutoHide(true, 3000);
 
@@ -18,6 +19,8 @@ export function StagePage({ roomId }: { roomId: string }) {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "c") setCaptions(!captions);
       if (e.key === "f") toggleFullscreen();
+      const command = navFromKey(e, state.screen);
+      if (command) nav(command);
       poke();
     };
     const onMove = () => poke();
@@ -43,8 +46,9 @@ export function StagePage({ roomId }: { roomId: string }) {
   }
 
   return (
-    <Stage state={state} captions={captions} joinHint={false} onTap={poke}>
+    <Stage state={state} captions={captions} joinHint={false} onTap={poke} onNav={nav}>
       <ControlBar visible={visible}>
+        <ScreenButtons screen={state.screen} onNav={nav} />
         <button className="btn" data-on={captions || undefined} onClick={() => setCaptions(!captions)}>
           Captions
         </button>

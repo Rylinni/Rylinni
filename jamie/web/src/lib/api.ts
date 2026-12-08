@@ -23,6 +23,8 @@ export interface SessionInfo {
   owner: boolean;
   guestRoom: string | null;
   speechToText: boolean;
+  research: boolean;
+  images: "google" | "open" | null;
 }
 
 export interface RoomSummary {

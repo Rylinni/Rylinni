@@ -5,13 +5,16 @@ import cookie from "@fastify/cookie";
 import fastifyStatic from "@fastify/static";
 import websocket from "@fastify/websocket";
 import type WebSocket from "ws";
-import type { ClientMessage, Role, ServerMessage } from "../../shared/protocol.js";
+import type { ClientMessage, NavCommand, Role, ServerMessage } from "../../shared/protocol.js";
 import { MAX_AUDIO_FRAME_BYTES } from "../../shared/protocol.js";
 import type { Config } from "./config.js";
 import { FailureLimiter } from "./ratelimit.js";
 import { RoomRegistry, type Client } from "./rooms.js";
 import { GUEST_TTL_MS, OWNER_TTL_MS, safeEqual, signToken, verifyToken } from "./tokens.js";
 import { DeepgramTranscriber } from "./transcriber/deepgram.js";
+import { ClaudeBrain } from "./jamie/brain.js";
+import type { DeskDeps } from "./jamie/desk.js";
+import { OpenImages, SerperImages } from "./jamie/images.js";
 import type { TranscriberFactory } from "./transcriber/types.js";
 
 const OWNER_COOKIE = "jamie_owner";
@@ -23,6 +26,8 @@ const HEARTBEAT_MS = 30_000;
 export interface AppDeps {
   /** Override speech-to-text (tests). Defaults to Deepgram when a key is configured. */
   createTranscriber?: TranscriberFactory | null;
+  /** Override Jamie's tools (tests). Defaults to Claude and the configured image search. */
+  desk?: DeskDeps | null;
   logger?: boolean;
 }
 
@@ -46,7 +51,24 @@ export async function buildApp(config: Config, deps: AppDeps = {}): Promise<Fast
             new DeepgramTranscriber({ apiKey: config.deepgramApiKey!, url: config.deepgramUrl }, events)
         : null;
 
-  const rooms = new RoomRegistry({ createTranscriber });
+  const desk: DeskDeps | null =
+    deps.desk !== undefined
+      ? deps.desk
+      : {
+          brain: config.anthropicApiKey
+            ? new ClaudeBrain({
+                apiKey: config.anthropicApiKey,
+                baseURL: config.anthropicBaseUrl,
+                model: config.model,
+                log: (info, msg) => app.log.info(info, msg),
+              })
+            : null,
+          images: config.serperApiKey ? new SerperImages(config.serperApiKey) : new OpenImages(),
+          // Never log what was said or searched; only timings and counts.
+          log: (info, msg) => app.log.info(info, msg),
+        };
+
+  const rooms = new RoomRegistry({ createTranscriber, desk });
   const loginLimiter = new FailureLimiter(8, 15 * 60 * 1000);
   const joinLimiter = new FailureLimiter(10, 10 * 60 * 1000);
 
@@ -83,7 +105,13 @@ export async function buildApp(config: Config, deps: AppDeps = {}): Promise<Fast
   app.get("/api/session", async (req) => {
     const a = auth(req);
     const guestRoom = a.guestRoom && rooms.get(a.guestRoom) ? a.guestRoom : null;
-    return { owner: a.owner, guestRoom, speechToText: Boolean(createTranscriber) };
+    return {
+      owner: a.owner,
+      guestRoom,
+      speechToText: Boolean(createTranscriber),
+      research: Boolean(desk?.brain),
+      images: desk?.images.name ?? null,
+    };
   });
 
   app.post<{ Body: { passcode?: unknown } }>("/api/login", async (req, reply) => {
@@ -228,6 +256,9 @@ export async function buildApp(config: Config, deps: AppDeps = {}): Promise<Fast
           case "say":
             if (typeof msg.text === "string") room.say(client, msg.text);
             break;
+          case "screen":
+            if (isNavCommand(msg.command)) room.navigate(msg.command);
+            break;
           case "ping":
             client.send({ type: "pong" });
             break;
@@ -284,6 +315,24 @@ export async function buildApp(config: Config, deps: AppDeps = {}): Promise<Fast
   }
 
   return app;
+}
+
+function isNavCommand(c: unknown): c is NavCommand {
+  if (!c || typeof c !== "object") return false;
+  const cmd = c as { kind?: unknown; index?: unknown; direction?: unknown };
+  switch (cmd.kind) {
+    case "select":
+      return Number.isInteger(cmd.index) && (cmd.index as number) >= 0 && (cmd.index as number) < 100;
+    case "scroll":
+      return cmd.direction === "up" || cmd.direction === "down";
+    case "next":
+    case "previous":
+    case "back":
+    case "close":
+      return true;
+    default:
+      return false;
+  }
 }
 
 function defaultLabel(role: Role): string {

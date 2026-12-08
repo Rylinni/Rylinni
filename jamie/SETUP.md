@@ -12,8 +12,9 @@ This is the checklist for whoever provisions Jamie. **Never put a key in this re
 | `FLY_API_TOKEN`: deploy token for the app | GitHub Actions **secret** | Step 1 |
 | `JAMIE_FLY_APP`: the Fly app name | GitHub Actions **variable** | Step 1 |
 | `JAMIE_FLY_REGION`: Fly region code near you (e.g. `ord`, `iad`, `sjc`, `dfw`) | GitHub Actions **variable** | Step 1 |
-| `ANTHROPIC_API_KEY`: from console.anthropic.com. Set a monthly spend limit (suggest $100 to start). | Fly secret | Step 2 |
-| `SERPER_API_KEY`: from serper.dev | Fly secret | Step 2 |
+| `ANTHROPIC_API_KEY`: from console.anthropic.com, with a monthly spend limit | Fly secret | Step 2 (without it, Jamie only pulls up things named outright) |
+| `SERPER_API_KEY`: from serper.dev (Google Images) | Fly secret | Step 2 (without it, pictures come from Wikipedia and Openverse, which is much weaker) |
+| `JAMIE_MODEL`: optional, the Claude model. Default `claude-opus-5-5` | Fly secret or `[env]` in fly.toml | Optional |
 
 Optional, only if testing shows we need it: Browserbase (`BROWSERBASE_API_KEY`, `BROWSERBASE_PROJECT_ID`) for sites that block our server browser.
 

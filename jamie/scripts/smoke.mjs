@@ -1,7 +1,10 @@
-// End-to-end check of step 1 in a real browser, with a simulated microphone and a fake Deepgram.
+// End-to-end check in a real browser, with a simulated microphone, a fake Deepgram and a fake Claude
+// (scripted answers: this checks the plumbing and the screens, not Claude's judgment). Images come from
+// the real keyless image search, so it needs internet access.
 //   npm run build && npm run smoke [-- --screenshots <dir>]
 // Needs Playwright with Chromium available (not a project dependency).
 import { spawn } from "node:child_process";
+import { createServer } from "node:http";
 import { createRequire } from "node:module";
 import { WebSocketServer } from "ws";
 
@@ -39,6 +42,41 @@ dg.on("connection", (socket, req) => {
 });
 await new Promise((r) => dg.once("listening", r));
 
+// ---- Fake Claude: scripted plans and answers, recording what it was asked.
+const claudeRequests = [];
+const reply = (content, stop_reason) => ({
+  id: "msg_smoke", type: "message", role: "assistant", model: "claude-opus-5-5", content, stop_reason, stop_sequence: null,
+  usage: { input_tokens: 1, output_tokens: 1 },
+});
+const claude = createServer((req, res) => {
+  let raw = "";
+  req.on("data", (c) => (raw += c));
+  req.on("end", () => {
+    const body = JSON.parse(raw);
+    const prompt = JSON.stringify(body.messages);
+    claudeRequests.push({ system: body.system, prompt });
+    let out;
+    if (String(body.system).includes("pull something up")) {
+      const plan = /how tall/i.test(prompt)
+        ? { understood: true, topic: "Burj Khalifa height", show: "fact", image_query: "Burj Khalifa", question: "How tall is the Burj Khalifa?", line: "Checking the Burj Khalifa." }
+        : { understood: true, topic: "Capotain hat", show: "images", image_query: "capotain hat pilgrim", question: "", line: "Here's a capotain, the tall Puritan hat." };
+      out = reply([{ type: "text", text: JSON.stringify(plan) }], "end_turn");
+    } else {
+      out = reply([{ type: "tool_use", id: "toolu_1", name: "present", input: {
+        headline: "828 m (2,717 ft)",
+        detail: "The tallest building in the world since 2010, in Dubai.",
+        line: "Actually it's about 2,700 feet, not 2,000. Not even close, man.",
+        sources: [{ title: "Burj Khalifa", url: "https://en.wikipedia.org/wiki/Burj_Khalifa" }],
+      } }], "tool_use");
+    }
+    setTimeout(() => {
+      res.setHeader("content-type", "application/json");
+      res.end(JSON.stringify(out));
+    }, 400);
+  });
+});
+await new Promise((r) => claude.listen(0, "127.0.0.1", r));
+
 // ---- The built server.
 const port = 18000 + Math.floor(Math.random() * 1000);
 const server = spawn(process.execPath, ["dist/server/index.js"], {
@@ -50,8 +88,11 @@ const server = spawn(process.execPath, ["dist/server/index.js"], {
     SESSION_SECRET: "smoke-test-secret-0123456789",
     DEEPGRAM_API_KEY: "fake",
     DEEPGRAM_URL: `ws://127.0.0.1:${dg.address().port}/v1/listen`,
+    ANTHROPIC_API_KEY: "fake",
+    JAMIE_ANTHROPIC_BASE_URL: `http://127.0.0.1:${claude.address().port}`,
+    SERPER_API_KEY: "",
   },
-  stdio: ["ignore", "ignore", "inherit"],
+  stdio: ["ignore", process.env.SMOKE_VERBOSE ? "inherit" : "ignore", "inherit"],
 });
 const base = `http://127.0.0.1:${port}`;
 for (let i = 0; ; i++) {
@@ -65,10 +106,14 @@ log("server up on", base);
 
 const browser = await chromium.launch({
   args: ["--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream", "--autoplay-policy=no-user-gesture-required"],
+  // Inside a sandbox with an egress proxy, images on the open web only load through it.
+  ...(process.env.HTTPS_PROXY ? { proxy: { server: process.env.HTTPS_PROXY, bypass: "127.0.0.1,localhost" } } : {}),
 });
+// Some image hosts refuse headless browsers' default user agent.
+const userAgent = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Safari/605.1.15";
 try {
   // Phone, held sideways (as when mirroring to a TV).
-  const phone = await browser.newContext({ viewport: { width: 844, height: 390 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true, permissions: ["microphone"] });
+  const phone = await browser.newContext({ viewport: { width: 844, height: 390 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true, permissions: ["microphone"], userAgent });
   const p = await phone.newPage();
   p.on("pageerror", (e) => fail(`phone page error: ${e.message}`));
   await p.goto(base);
@@ -85,7 +130,7 @@ try {
   // The code shown on the phone, entered on a TV-sized screen.
   const code = (await p.locator(".join-hint strong").textContent()).trim();
   log("pairing code", code);
-  const tv = await browser.newContext({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1.5 });
+  const tv = await browser.newContext({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1.5, userAgent });
   const t = await tv.newPage();
   t.on("pageerror", (e) => fail(`tv page error: ${e.message}`));
   await t.goto(`${base}/join`);
@@ -106,18 +151,65 @@ try {
   log("TV captions:", captions);
   if (!captions.some((c) => c.includes("SPEAKER 1") || c.includes("Speaker 1"))) fail("speaker labels missing");
 
-  // Typed line from a remote.
+  if (shotsDir) await t.screenshot({ path: `${shotsDir}/tv-listening.png` });
+
+  // "Pull that up", typed on a remote: placeholder at once, then pictures, using the conversation for context.
   const r = await phone.newPage();
   await r.goto(`${p.url().replace("/host/", "/remote/")}`);
-  await r.getByPlaceholder("Type a line, as if someone said it").fill("Jamie, pull that up.");
-  await r.getByRole("button", { name: "Send" }).click();
-  await t.getByText("Jamie, pull that up.").waitFor({ timeout: 5000 });
-  log("typed line reached the TV");
+  await r.getByText("capotain", { exact: false }).first().waitFor({ timeout: 10000 }); // connected, with the transcript
+  const say = async (text) => {
+    await r.getByPlaceholder("Type a line, as if someone said it").fill(text);
+    await r.getByRole("button", { name: "Send" }).click();
+  };
+  const t0 = Date.now();
+  await say("Jamie, pull that up.");
+  await t.locator(".pending, .tile").first().waitFor({ timeout: 3000 }).catch(async (e) => {
+    log("TV stage:", (await t.locator(".stage").evaluate((el) => el.outerHTML)).slice(0, 2000));
+    throw e;
+  });
+  log(`card on the TV after ${Date.now() - t0} ms`);
+  await t.locator(".tile").first().waitFor({ timeout: 10000 });
+  log(`pictures on the TV after ${Date.now() - t0} ms: ${await t.locator(".tile").count()} images`);
+  await t.getByText("Here's a capotain, the tall Puritan hat.").waitFor();
+  const planAsk = claudeRequests.find((q) => String(q.system).includes("pull something up"));
+  if (!planAsk?.prompt.includes("capotain")) fail("Claude wasn't given the conversation");
+  await p.locator(".tile").first().waitFor({ timeout: 5000 });
+  await t.waitForTimeout(2500); // let pictures load
+  const loaded = await t.$$eval(".tile img", (imgs) => imgs.filter((i) => i.complete && i.naturalWidth > 0).length);
+  log(`pictures loaded in the TV browser: ${loaded}`);
+  if (shotsDir) {
+    await p.waitForTimeout(2000); // let the phone's controls fade, as they would on the TV
+    await t.screenshot({ path: `${shotsDir}/tv-images.png` });
+    await p.screenshot({ path: `${shotsDir}/phone-images.png` });
+  }
+
+  // Voice navigation (typed here): open the second picture, step on, close.
+  await say("Show the second one.");
+  await t.locator(".viewer").waitFor({ timeout: 3000 });
+  await t.getByText("2 /", { exact: false }).waitFor();
+  await t.waitForTimeout(1500);
+  if (shotsDir) await t.screenshot({ path: `${shotsDir}/tv-viewer.png` });
+  await say("Next one.");
+  await t.getByText("3 /", { exact: false }).waitFor({ timeout: 3000 });
+  // A tap on a screen works the same way: the TV goes back to the grid.
+  await t.locator(".viewer-frame").click();
+  await t.locator(".tile").first().waitFor({ timeout: 3000 });
+  await say("Close it.");
+  await t.locator(".orb").waitFor({ timeout: 3000 });
+  log("navigation: open, next, tap back, close all worked");
+
+  // A fact check.
+  await say("I think the Burj Khalifa is like 2,000 feet.");
+  await say("Jamie, how tall is it?");
+  await t.locator(".fact-headline").waitFor({ timeout: 10000 });
+  await t.getByText("828 m (2,717 ft)").waitFor();
+  await t.getByText("Actually it's about 2,700 feet", { exact: false }).waitFor();
+  log("fact card on the TV:", (await t.locator(".fact-headline").textContent()).trim());
 
   if (shotsDir) {
-    await p.waitForTimeout(4500); // let the phone's controls fade, as they would on the TV
-    await p.screenshot({ path: `${shotsDir}/phone-landscape.png` });
-    await t.screenshot({ path: `${shotsDir}/tv.png` });
+    await t.waitForTimeout(2000);
+    await t.screenshot({ path: `${shotsDir}/tv-fact.png` });
+    await p.screenshot({ path: `${shotsDir}/phone-fact.png` });
     await r.setViewportSize({ width: 1100, height: 700 });
     await r.screenshot({ path: `${shotsDir}/remote.png` });
     await p.locator(".stage").click({ position: { x: 400, y: 150 } });
@@ -140,5 +232,8 @@ try {
   await browser.close();
   server.kill();
   dg.close();
+  claude.closeAllConnections();
+  claude.close();
 }
 console.log(process.exitCode ? "SMOKE FAILED" : "SMOKE PASSED");
+process.exit();

@@ -2,6 +2,7 @@ import { randomBytes, randomInt } from "node:crypto";
 import type {
   DeviceInfo,
   Interim,
+  NavCommand,
   Role,
   RoomSnapshot,
   RoomStatus,
@@ -10,6 +11,8 @@ import type {
 } from "../../shared/protocol.js";
 import { MAX_SAY_LENGTH } from "../../shared/protocol.js";
 import { pcm16Level } from "./audio.js";
+import { Desk, type DeskDeps } from "./jamie/desk.js";
+import { Screen } from "./jamie/screen.js";
 import { Transcript } from "./transcript.js";
 import type { Transcriber, TranscriberFactory } from "./transcriber/types.js";
 
@@ -43,6 +46,10 @@ const LEVEL_INTERVAL_MS = 150;
 export class Room {
   readonly transcript = new Transcript();
   readonly clients = new Set<Client>();
+  /** What every screen shows. */
+  readonly screen = new Screen((screen) => this.broadcast({ type: "screen", screen }));
+  /** Jamie: acts on commands and pull-ups heard in the conversation. */
+  readonly desk: Desk | null;
   host: Client | null = null;
   /** When the last client left; null while anyone is connected. */
   emptySince: number | null;
@@ -56,8 +63,10 @@ export class Room {
     readonly code: string,
     private readonly createTranscriber: TranscriberFactory | null,
     readonly createdAt = Date.now(),
+    deskDeps: DeskDeps | null = null,
   ) {
     this.emptySince = createdAt;
+    this.desk = deskDeps ? new Desk(this.transcript, this.screen, deskDeps) : null;
   }
 
   get listening(): boolean {
@@ -98,8 +107,15 @@ export class Room {
     this.setStatus({ listening: true, transcriber: "connecting" });
     const transcriber = this.createTranscriber({
       interim: (interim) => this.onInterim(interim),
-      final: (runs) => this.broadcast({ type: "transcript.final", segments: this.transcript.addFinal(runs, "speech") }),
-      utteranceEnd: () => this.broadcast({ type: "utterance.end" }),
+      final: (runs) => {
+        const segments = this.transcript.addFinal(runs, "speech");
+        this.broadcast({ type: "transcript.final", segments });
+        this.desk?.heard(segments);
+      },
+      utteranceEnd: () => {
+        this.broadcast({ type: "utterance.end" });
+        this.desk?.paused();
+      },
       state: (state, detail) => this.onTranscriberState(transcriber, state, detail),
     });
     this.transcriber = transcriber;
@@ -131,9 +147,17 @@ export class Room {
     const segments = this.transcript.addFinal([{ speaker: null, text: clean }], "typed");
     this.broadcast({ type: "transcript.final", segments });
     this.broadcast({ type: "utterance.end" });
+    this.desk?.heard(segments);
+    this.desk?.paused();
+  }
+
+  /** A tap or click on a screen: open a picture, scroll, close. */
+  navigate(command: NavCommand): void {
+    this.screen.apply(command);
   }
 
   close(): void {
+    this.desk?.dispose();
     this.stopListening();
     this.broadcast({ type: "room.closed" });
     const clients = [...this.clients];
@@ -151,6 +175,7 @@ export class Room {
       segments: this.transcript.recent(SNAPSHOT_SEGMENTS),
       interim: this.transcript.interim,
       devices: this.devices(),
+      screen: this.screen.state(),
       you,
     };
   }
@@ -188,6 +213,8 @@ export class Room {
 
 export interface RegistryOptions {
   createTranscriber: TranscriberFactory | null;
+  /** Jamie's tools (Claude, image search). Without them, rooms only transcribe. */
+  desk?: DeskDeps | null;
   /** Remove a room this long after its last screen disconnects. */
   emptyTtlMs?: number;
   maxRooms?: number;
@@ -216,7 +243,7 @@ export class RoomRegistry {
     const taken = new Set([...this.rooms.values()].map((r) => r.code));
     let code = generateCode();
     while (taken.has(code)) code = generateCode();
-    const room = new Room(randomBytes(9).toString("base64url"), code, this.opts.createTranscriber, now);
+    const room = new Room(randomBytes(9).toString("base64url"), code, this.opts.createTranscriber, now, this.opts.desk ?? null);
     this.rooms.set(room.id, room);
     return room;
   }

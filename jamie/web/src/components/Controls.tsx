@@ -65,3 +65,48 @@ export function SayBox({ onSay, autoFocus }: { onSay: (text: string) => void; au
     </form>
   );
 }
+
+/** Back / close buttons for whatever is on screen. */
+export function ScreenButtons({
+  screen,
+  onNav,
+}: {
+  screen: import("../../../shared/protocol").ScreenState;
+  onNav: (c: import("../../../shared/protocol").NavCommand) => void;
+}) {
+  if (!screen.card && !screen.canGoBack) return null;
+  return (
+    <>
+      {(screen.selected !== null || screen.canGoBack) && (
+        <button className="btn" onClick={() => onNav({ kind: "back" })}>
+          Back
+        </button>
+      )}
+      {screen.card && (
+        <button className="btn" onClick={() => onNav({ kind: "close" })}>
+          Close
+        </button>
+      )}
+    </>
+  );
+}
+
+/** Arrow keys, Escape and number keys drive the screen on a laptop. */
+export function navFromKey(e: KeyboardEvent, screen: import("../../../shared/protocol").ScreenState): import("../../../shared/protocol").NavCommand | null {
+  if (e.target instanceof HTMLInputElement || e.metaKey || e.ctrlKey || e.altKey) return null;
+  switch (e.key) {
+    case "ArrowRight":
+      return { kind: "next" };
+    case "ArrowLeft":
+      return { kind: "previous" };
+    case "ArrowDown":
+      return { kind: "scroll", direction: "down" };
+    case "ArrowUp":
+      return { kind: "scroll", direction: "up" };
+    case "Escape":
+    case "Backspace":
+      return screen.selected !== null || !screen.card ? { kind: "back" } : { kind: "close" };
+  }
+  if (/^[1-9]$/.test(e.key) && screen.card?.body.kind === "images") return { kind: "select", index: Number(e.key) - 1 };
+  return null;
+}

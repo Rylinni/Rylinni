@@ -1,4 +1,5 @@
-import type { DeviceInfo, Interim, RoomStatus, Segment, ServerMessage } from "../../../shared/protocol";
+import type { DeviceInfo, Interim, RoomStatus, ScreenState, Segment, ServerMessage } from "../../../shared/protocol";
+import { EMPTY_SCREEN } from "../../../shared/protocol";
 
 export interface RoomState {
   connected: boolean;
@@ -8,6 +9,7 @@ export interface RoomState {
   segments: Segment[];
   interim: Interim | null;
   devices: DeviceInfo[];
+  screen: ScreenState;
   level: number;
   levelAt: number;
   /** The session was ended or no longer exists. */
@@ -24,6 +26,7 @@ export const initialRoomState: RoomState = {
   segments: [],
   interim: null,
   devices: [],
+  screen: EMPTY_SCREEN,
   level: 0,
   levelAt: 0,
   closed: false,
@@ -60,6 +63,7 @@ export function roomReducer(state: RoomState, action: RoomAction): RoomState {
         segments: msg.room.segments,
         interim: msg.room.interim,
         devices: msg.room.devices,
+        screen: msg.room.screen ?? EMPTY_SCREEN,
       };
     case "transcript.interim":
       return { ...state, interim: msg.interim };
@@ -77,6 +81,8 @@ export function roomReducer(state: RoomState, action: RoomAction): RoomState {
       return { ...state, level: msg.level, levelAt: action.now };
     case "devices":
       return { ...state, devices: msg.devices };
+    case "screen":
+      return { ...state, screen: msg.screen };
     case "host.replaced":
       return { ...state, replaced: true };
     case "room.closed":

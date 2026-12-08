@@ -12,6 +12,13 @@ export interface Config {
   /** Deepgram key; without one Jamie runs with typed lines only. */
   deepgramApiKey: string | null;
   deepgramUrl: string;
+  /** Claude key; without one Jamie can only pull up things named outright. */
+  anthropicApiKey: string | null;
+  /** Claude API address; only changed for tests. */
+  anthropicBaseUrl: string;
+  model: string;
+  /** Google Images via serper.dev; without it, images come from Wikipedia and Openverse. */
+  serperApiKey: string | null;
   /** Built web app to serve, if present. */
   webDir: string;
 }
@@ -37,6 +44,11 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     sessionSecret,
     deepgramApiKey: env.DEEPGRAM_API_KEY?.trim() || null,
     deepgramUrl: env.DEEPGRAM_URL?.trim() || "wss://api.deepgram.com/v1/listen",
+    anthropicApiKey: env.ANTHROPIC_API_KEY?.trim() || null,
+    // Deliberately not ANTHROPIC_BASE_URL, which other tools on a machine may set for themselves.
+    anthropicBaseUrl: env.JAMIE_ANTHROPIC_BASE_URL?.trim() || "https://api.anthropic.com",
+    model: env.JAMIE_MODEL?.trim() || "claude-opus-5-5",
+    serperApiKey: env.SERPER_API_KEY?.trim() || null,
     // dist/server/index.js -> dist/web
     webDir: env.WEB_DIR || path.resolve(here, "../web"),
   };

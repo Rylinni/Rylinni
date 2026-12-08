@@ -1,4 +1,6 @@
 import { useEffect, useState, type ReactNode } from "react";
+import type { NavCommand } from "../../../shared/protocol";
+import { CardView, JamieLine } from "./CardView";
 import type { RoomState } from "../lib/room-state";
 import { captionLines, speakerName } from "../lib/room-state";
 
@@ -84,18 +86,21 @@ interface StageProps {
   joinHint?: boolean;
   children?: ReactNode;
   onTap?: () => void;
+  /** Taps on what's showing (open a picture, step through them). */
+  onNav?: (command: NavCommand) => void;
 }
 
 /** The shared screen: what goes on the TV, the iPad, the laptop, or the phone held sideways. */
-export function Stage({ state, captions, joinHint = true, children, onTap }: StageProps) {
+export function Stage({ state, captions, joinHint = true, children, onTap, onNav = () => {} }: StageProps) {
   const level = useLiveLevel(state);
   const hasHost = state.devices.some((d) => d.role === "host");
   const { label } = statusText(state, hasHost);
   const live = state.status.transcriber === "live";
   const detail = state.status.detail;
+  const card = state.screen.card;
 
   return (
-    <div className="stage" onClick={onTap}>
+    <div className="stage" data-card={card ? card.body.kind : undefined} onClick={onTap}>
       <header className="stage-top">
         <div className="wordmark">
           JAMIE<span className="onair" data-live={live || undefined} />
@@ -104,16 +109,21 @@ export function Stage({ state, captions, joinHint = true, children, onTap }: Sta
       </header>
 
       <main className="stage-main">
-        <div className="idle">
-          <div className="orb" data-live={live || undefined} style={{ ["--level" as string]: String(level) }} />
-          <h1>{label}</h1>
-          <p>{detail ?? (live ? "When something's worth seeing, it'll show up here." : " ")}</p>
-        </div>
+        {card ? (
+          <CardView screen={state.screen} onNav={onNav} />
+        ) : (
+          <div className="idle">
+            <div className="orb" data-live={live || undefined} style={{ ["--level" as string]: String(level) }} />
+            <h1>{label}</h1>
+            <p>{detail ?? (live ? "Say “Jamie, pull that up” anytime." : " ")}</p>
+          </div>
+        )}
       </main>
 
       <footer className="stage-bottom">
-        {captions && <Captions state={state} lines={3} />}
-        {joinHint && state.code && (
+        {card && <JamieLine card={card} />}
+        {captions && <Captions state={state} lines={card ? 1 : 3} />}
+        {joinHint && state.code && !card && (
           <div className="join-hint">
             Add a screen: <span>{location.host}/join</span> · code <strong>{state.code}</strong>
           </div>

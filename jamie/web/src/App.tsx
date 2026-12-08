@@ -55,5 +55,5 @@ export function App() {
   const remote = match("/remote/:id", path);
   if (remote) return <Remote roomId={remote.id} />;
 
-  return <Home speechToText={session.speechToText} onLogout={refresh} />;
+  return <Home session={session} onLogout={refresh} />;
 }

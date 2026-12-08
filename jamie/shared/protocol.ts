@@ -41,6 +41,67 @@ export interface RoomStatus {
   detail?: string;
 }
 
+// ---- What's on screen ------------------------------------------------------
+
+export interface ImageResult {
+  /** Full-size image (https). */
+  url: string;
+  /** Small version for the grid (https). */
+  thumb: string;
+  title: string;
+  /** Page the image comes from. */
+  pageUrl: string;
+  /** Short site name, e.g. "wikipedia.org". */
+  source: string;
+  width?: number;
+  height?: number;
+}
+
+export interface SourceLink {
+  title: string;
+  url: string;
+}
+
+export type CardBody =
+  | { kind: "pending" }
+  | { kind: "images"; query: string; images: ImageResult[]; fact?: { headline: string; detail: string } }
+  | { kind: "fact"; headline: string; detail: string; image: ImageResult | null }
+  /** Just Jamie's line, e.g. when Jamie needs the request repeated. */
+  | { kind: "note" };
+
+export interface Card {
+  id: string;
+  createdAt: number;
+  /** Short label for what this is, e.g. "Capotain hat". Empty until known. */
+  topic: string;
+  /** What Jamie says about it. */
+  line: string | null;
+  status: "working" | "ready" | "failed";
+  body: CardBody;
+  sources: SourceLink[];
+}
+
+export interface ScreenState {
+  card: Card | null;
+  /** Index of the enlarged image, if one is open. */
+  selected: number | null;
+  /** How many steps the image grid is scrolled down. */
+  scroll: number;
+  /** Whether "go back" has an earlier card to return to. */
+  canGoBack: boolean;
+}
+
+export type NavCommand =
+  | { kind: "scroll"; direction: "up" | "down" }
+  /** 0-based image index. */
+  | { kind: "select"; index: number }
+  | { kind: "next" }
+  | { kind: "previous" }
+  | { kind: "back" }
+  | { kind: "close" };
+
+export const EMPTY_SCREEN: ScreenState = { card: null, selected: null, scroll: 0, canGoBack: false };
+
 export interface RoomSnapshot {
   id: string;
   code: string;
@@ -49,6 +110,7 @@ export interface RoomSnapshot {
   segments: Segment[];
   interim: Interim | null;
   devices: DeviceInfo[];
+  screen: ScreenState;
   /** The device id the server gave this connection. */
   you: string;
 }
@@ -61,6 +123,7 @@ export type ServerMessage =
   | { type: "status"; status: RoomStatus }
   | { type: "level"; level: number }
   | { type: "devices"; devices: DeviceInfo[] }
+  | { type: "screen"; screen: ScreenState }
   | { type: "host.replaced" }
   | { type: "room.closed" }
   | { type: "error"; message: string }
@@ -70,6 +133,7 @@ export type ClientMessage =
   | { type: "listen.start" }
   | { type: "listen.stop" }
   | { type: "say"; text: string }
+  | { type: "screen"; command: NavCommand }
   | { type: "ping" };
 
 export const MAX_SAY_LENGTH = 500;

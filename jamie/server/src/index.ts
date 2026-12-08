@@ -4,6 +4,12 @@ import { loadConfig } from "./config.js";
 const config = loadConfig();
 const app = await buildApp(config);
 
+if (!config.anthropicApiKey) {
+  app.log.warn("ANTHROPIC_API_KEY is not set: Jamie can only pull up things named outright.");
+}
+if (!config.serperApiKey) {
+  app.log.info("SERPER_API_KEY is not set: images come from Wikipedia and Openverse.");
+}
 if (!config.deepgramApiKey) {
   app.log.warn("DEEPGRAM_API_KEY is not set: Jamie will accept typed lines only.");
 }

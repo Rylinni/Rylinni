@@ -12,6 +12,15 @@ A producer in the room: listens to a conversation and pulls up what helps. See [
 - A Remote view (`/remote/<id>`) with the full transcript, connected devices and a box for typed lines.
 - Nothing is saved: the transcript lives in memory and is gone when the session ends.
 
+**Step 2 (done):** "Jamie, pull that up."
+
+- Say "Jamie, pull that up" (or "pull up a capotain", "Jamie, how tall is the Burj Khalifa?"). A placeholder goes on screen at once. Claude reads the last few minutes of conversation to work out what "that" is, picking the specific thing over the general topic.
+- Pictures come up in a numbered grid, like an image search. Questions get a fact card: a big answer, a line of detail and a picture. A fact-check line says it straight ("Actually it's about 2,700 feet, not 2,000").
+- Jamie's line sits at the bottom of the screen with its sources.
+- Voice controls, with no wake word needed while something is on screen: "show me number 3", "next one", "go back", "scroll down", "close it". Tapping a screen, arrow keys and the Remote work too.
+- Images come from Google Images via Serper when `SERPER_API_KEY` is set. Without it, a keyless fallback uses Wikipedia and Openverse, which is fine for famous things and weak for everything else.
+- Without `ANTHROPIC_API_KEY`, only things named outright work ("pull up a capotain"), and there are no facts.
+
 ## Develop
 
 ```
@@ -22,7 +31,9 @@ npm run typecheck
 npm run build && npm run smoke   # full browser run-through with a simulated mic (needs Playwright + Chromium)
 ```
 
-With no `DEEPGRAM_API_KEY`, Jamie runs with typed lines only. Set it in your shell to try real speech locally.
+With no `DEEPGRAM_API_KEY`, Jamie runs with typed lines only. Set it in your shell to try real speech locally. Likewise `ANTHROPIC_API_KEY` (Claude), `SERPER_API_KEY` (Google Images) and optionally `JAMIE_MODEL` (default `claude-opus-5-5`).
+
+Tests never call real services: Deepgram and Claude are faked (`server/test/fake-deepgram.ts`, and a fake Messages API in `brain.test.ts` and `scripts/smoke.mjs`). The smoke run does use the real keyless image search, so it needs internet access. `JAMIE_ANTHROPIC_BASE_URL` points the server at the fake; don't set it in production.
 
 ## Layout
 
@@ -33,10 +44,17 @@ server/src/
   rooms.ts             sessions: devices, mic, transcript, broadcasting
   transcriber/         Deepgram streaming client (with reconnects and keep-alives)
   transcript.ts        speaker runs and the in-memory transcript
+  jamie/
+    commands.ts        spotting "pull that up" and voice controls in what was said (fast, no AI)
+    desk.ts            runs a pull-up: placeholder, plan, pictures and facts in parallel, the card
+    brain.ts           Claude: work out what to show; research a question with web search
+    images.ts          image search (Serper / Google Images, or Wikipedia + Openverse)
+    screen.ts          what's on screen: card history, selected picture, scrolling
 server/test/           tests, including a fake Deepgram server
 web/src/
   views/               Login, Home, Host (mic + screen), StagePage, Join, Remote
   components/Stage.tsx the shared screen
+  components/CardView.tsx  picture grid, single picture, fact card, Jamie's line
   lib/mic.ts, pcm-worklet.ts, resample.ts   mic capture → 16 kHz PCM
   lib/useRoom.ts       live connection to a session
 scripts/smoke.mjs      browser run-through

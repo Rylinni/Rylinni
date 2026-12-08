@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { SayBox } from "../components/Controls";
+import { SayBox, ScreenButtons } from "../components/Controls";
 import { speakerColor, StatusPill } from "../components/Stage";
 import { captionLines, speakerName } from "../lib/room-state";
 import { navigate } from "../lib/router";
@@ -61,6 +61,21 @@ export function Remote({ roomId }: { roomId: string }) {
             ))}
           </ul>
           {state.status.detail && <p className="notice">{state.status.detail}</p>}
+          <h3>On screen</h3>
+          {state.screen.card ? (
+            <div className="on-screen">
+              <p>
+                <strong>{state.screen.card.topic || "Pulling something up…"}</strong>
+                {state.screen.card.status === "working" && <span className="muted"> · working</span>}
+              </p>
+              {state.screen.card.line && <p className="muted">{state.screen.card.line}</p>}
+              <div className="row">
+                <ScreenButtons screen={state.screen} onNav={(command) => send({ type: "screen", command })} />
+              </div>
+            </div>
+          ) : (
+            <p className="muted">Nothing right now.</p>
+          )}
         </aside>
       </div>
       <footer className="remote-bottom">

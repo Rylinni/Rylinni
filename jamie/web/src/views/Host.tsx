@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Stage } from "../components/Stage";
-import { ControlBar, SayBox, Sheet, useAutoHide } from "../components/Controls";
+import { ControlBar, navFromKey, SayBox, ScreenButtons, Sheet, useAutoHide } from "../components/Controls";
 import { api } from "../lib/api";
 import { Mic, micErrorMessage } from "../lib/mic";
 import { usePref } from "../lib/prefs";
@@ -41,6 +41,15 @@ export function Host({ roomId }: { roomId: string }) {
   }, [micState]);
 
   useEffect(() => () => mic.stop(), [mic]);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const command = navFromKey(e, state.screen);
+      if (command) send({ type: "screen", command });
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [state.screen, send]);
 
   useEffect(() => {
     if (state.replaced || state.closed) {
@@ -93,7 +102,7 @@ export function Host({ roomId }: { roomId: string }) {
   const needsTap = micState === "ready" || micState === "interrupted" || micState === "starting";
 
   return (
-    <Stage state={state} captions={captions} onTap={poke}>
+    <Stage state={state} captions={captions} onTap={poke} onNav={(command) => send({ type: "screen", command })}>
       {needsTap && !state.replaced && (
         <div className="start-overlay" onClick={(e) => e.stopPropagation()}>
           <button className="btn primary huge" onClick={startMic} disabled={micState === "starting"}>
@@ -115,6 +124,7 @@ export function Host({ roomId }: { roomId: string }) {
       )}
 
       <ControlBar visible={visible || needsTap}>
+        <ScreenButtons screen={state.screen} onNav={(command) => send({ type: "screen", command })} />
         {micState === "on" ? (
           <button className="btn" onClick={pause}>
             Pause
@@ -165,7 +175,9 @@ export function Host({ roomId }: { roomId: string }) {
       {sheet === "type" && (
         <Sheet onClose={() => setSheet(null)}>
           <h2>Type a line</h2>
-          <p className="muted">Goes into the conversation as if someone said it. Handy for testing.</p>
+          <p className="muted">
+            Goes into the conversation as if someone said it. Try “Jamie, pull up a capotain hat.”
+          </p>
           <SayBox autoFocus onSay={(text) => send({ type: "say", text })} />
         </Sheet>
       )}

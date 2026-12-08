@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { api, ApiError, type RoomSummary } from "../lib/api";
+import { api, ApiError, type RoomSummary, type SessionInfo } from "../lib/api";
 import { navigate } from "../lib/router";
 
 function ago(ts: number): string {
@@ -9,7 +9,8 @@ function ago(ts: number): string {
   return `${Math.round(m / 60)} h ago`;
 }
 
-export function Home({ speechToText, onLogout }: { speechToText: boolean; onLogout: () => void }) {
+export function Home({ session, onLogout }: { session: SessionInfo; onLogout: () => void }) {
+  const { speechToText, research } = session;
   const [rooms, setRooms] = useState<RoomSummary[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -42,6 +43,9 @@ export function Home({ speechToText, onLogout }: { speechToText: boolean; onLogo
         </p>
         {!speechToText && (
           <p className="notice">Speech-to-text isn't set up on the server yet, so Jamie can only take typed lines.</p>
+        )}
+        {!research && (
+          <p className="notice">Jamie's research isn't set up on the server yet, so it can only pull up things named outright.</p>
         )}
         {error && <p className="error">{error}</p>}
         <button className="btn primary big" onClick={start} disabled={busy}>
