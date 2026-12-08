@@ -1,0 +1,35 @@
+# Fly.io config for Jamie. The deploy workflow replaces `app` and `primary_region`
+# with the JAMIE_FLY_APP / JAMIE_FLY_REGION repository variables when they're set.
+app = "jamie"
+primary_region = "iad"
+kill_signal = "SIGTERM"
+kill_timeout = "10s"
+
+[env]
+  NODE_ENV = "production"
+  PORT = "8080"
+
+[http_service]
+  internal_port = 8080
+  force_https = true
+  # Sleeps when nobody is connected; wakes on the next visit.
+  auto_stop_machines = "stop"
+  auto_start_machines = true
+  min_machines_running = 0
+
+  [http_service.concurrency]
+    type = "connections"
+    soft_limit = 200
+    hard_limit = 250
+
+  [[http_service.checks]]
+    grace_period = "10s"
+    interval = "30s"
+    method = "GET"
+    path = "/healthz"
+    timeout = "5s"
+
+# Sessions live in memory, so Jamie must run on exactly one machine (deploy with --ha=false).
+[[vm]]
+  size = "shared-cpu-1x"
+  memory = "512mb"
