@@ -37,6 +37,7 @@ const cookie = login.setCookie.split(";")[0];
 const session = (await api("GET", "/api/session", null, cookie)).json;
 log("server:", JSON.stringify(session));
 if (!session.research) bad("research is off: ANTHROPIC_API_KEY isn't set on the server, or this is an older build");
+if (session.images !== "google") bad(`pictures come from "${session.images}", not Google Images: SERPER_API_KEY isn't set on the server`);
 const room = (await api("POST", "/api/rooms", {}, cookie)).json;
 log("session", room.code);
 
@@ -87,14 +88,19 @@ async function pullUp(name, lines, request, expect) {
   const shown = await until((s) => s?.card && s.card.id !== before, 3000);
   if (!shown) return bad("nothing went on screen within 3 s");
   log(`placeholder after ${Date.now() - t0} ms`);
+  const picture = (s) => s?.card?.body.kind === "images" || (s?.card?.body.kind === "fact" && !!s.card.body.image);
+  const pictureAt = until(picture, 60000).then((ok) => (ok ? Date.now() - t0 : null));
   const finished = await until((s) => s.card.status !== "working", 60000);
   const card = screen.card;
   const ms = Date.now() - t0;
   if (!finished) return bad(`still working after ${ms} ms`);
+  const firstPicture = await Promise.race([pictureAt, Promise.resolve(null)]);
   log(`${card.status} after ${ms} ms: ${card.body.kind}, topic "${card.topic}"`);
+  log(firstPicture === null ? "no picture on screen" : `first picture after ${firstPicture} ms`);
   if (card.line) log(`Jamie: "${card.line}"`);
   if (card.body.kind === "images") {
     log(`${card.body.images.length} pictures for "${card.body.query}"`);
+    if (card.body.images.some((img) => !/^https:/.test(img.url) || !/^https:/.test(img.thumb))) bad("a picture isn't https");
     for (const img of card.body.images.slice(0, 5)) log(`   ${img.source}: ${img.title.slice(0, 80)}`);
   }
   const fact = card.body.kind === "fact" ? card.body : card.body.kind === "images" ? card.body.fact : null;
