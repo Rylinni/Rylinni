@@ -29,7 +29,10 @@ npm run dev          # server on :8787 and the web app on http://localhost:5173 
 npm test             # unit and integration tests (fake Deepgram, real WebSockets)
 npm run typecheck
 npm run build && npm run smoke   # full browser run-through with a simulated mic (needs Playwright + Chromium)
+JAMIE_PASSCODE=... npm run live -- https://<app>.fly.dev   # real Claude and image search on a running Jamie
 ```
+
+`npm run live` types a short conversation into a new session and prints what Jamie put on screen, what it said and how long it took: a "pull that up" that needs context, voice controls, a fact-check, and a taste test (a concert in Belize should bring up the artist, not Belize). It costs a few cents of Claude per run.
 
 With no `DEEPGRAM_API_KEY`, Jamie runs with typed lines only. Set it in your shell to try real speech locally. Likewise `ANTHROPIC_API_KEY` (Claude), `SERPER_API_KEY` (Google Images) and optionally `JAMIE_MODEL` (default `claude-opus-5-5`).
 
@@ -58,5 +61,6 @@ web/src/
   lib/mic.ts, pcm-worklet.ts, resample.ts   mic capture → 16 kHz PCM
   lib/useRoom.ts       live connection to a session
 scripts/smoke.mjs      browser run-through
+scripts/live-check.mjs checks a running Jamie with real Claude
 Dockerfile, fly.toml   deployment (see SETUP.md)
 ```

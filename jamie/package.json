@@ -13,7 +13,8 @@
     "start": "node --enable-source-maps dist/server/index.js",
     "test": "vitest run",
     "typecheck": "tsc -p server && tsc -p web",
-    "smoke": "node scripts/smoke.mjs"
+    "smoke": "node scripts/smoke.mjs",
+    "live": "node scripts/live-check.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.18.0",
