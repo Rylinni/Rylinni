@@ -1,7 +1,17 @@
 import { useEffect, useRef, useState } from "react";
-import type { Card, ImageResult, NavCommand, ScreenState } from "../../../shared/protocol";
+import type { Card, DeviceInfo, ImageResult, NavCommand, ScreenState } from "../../../shared/protocol";
+import { clock, VideoPlayer } from "./VideoPlayer";
 
 type Nav = (command: NavCommand) => void;
+
+/** Who this screen is, for videos: only the room's chosen player plays the sound. */
+export interface VideoContext {
+  you: string;
+  devices: DeviceInfo[];
+  /** Reports from this screen's player. */
+  onState: (state: "playing" | "paused" | "ended") => void;
+  onError: (id: string) => void;
+}
 
 /** An image that falls back to a smaller copy, then to a numbered placeholder, if it won't load. */
 function Picture({ image, big, className, onLoad }: { image: ImageResult; big?: boolean; className?: string; onLoad?: () => void }) {
@@ -105,6 +115,73 @@ function ImageViewer({ card, index, onNav }: { card: Card; index: number; onNav:
   );
 }
 
+function VideoList({ card, screen, onNav }: { card: Card; screen: ScreenState; onNav: Nav }) {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (el) el.scrollTo({ top: screen.scroll * el.clientHeight * 0.75, behavior: "smooth" });
+  }, [screen.scroll, card.id]);
+  if (card.body.kind !== "videos") return null;
+  return (
+    <div className="grid video-grid" ref={ref}>
+      {card.body.videos.map((v, i) => (
+        <button
+          key={`${card.id}-${v.id}`}
+          className="video-tile"
+          onClick={(e) => {
+            e.stopPropagation();
+            onNav({ kind: "play", index: i });
+          }}
+        >
+          <span className="video-thumb">
+            <img src={v.thumb} alt="" referrerPolicy="no-referrer" draggable={false} />
+            <span className="tile-n">{i + 1}</span>
+            {v.duration !== null && <span className="video-length">{clock(v.duration)}</span>}
+          </span>
+          <span className="video-title">{v.title}</span>
+          <span className="video-meta">{[v.channel, v.published].filter(Boolean).join(" · ")}</span>
+        </button>
+      ))}
+    </div>
+  );
+}
+
+function VideoView({ card, screen, video: ctx, onNav }: { card: Card; screen: ScreenState; video?: VideoContext; onNav: Nav }) {
+  if (card.body.kind !== "videos" || screen.selected === null || !screen.playback) return null;
+  const videos = card.body.videos;
+  const v = videos[screen.selected];
+  if (!v) return null;
+  const playback = screen.playback;
+  const here = !!ctx && playback.player === ctx.you;
+  const playerName = ctx?.devices.find((d) => d.id === playback.player)?.label;
+  return (
+    <div className="video-view">
+      {here ? (
+        <VideoPlayer video={v} playback={playback} onState={ctx.onState} onError={ctx.onError} />
+      ) : (
+        // Another screen plays the sound; this one shows what's on.
+        <button className="video-poster" onClick={(e) => (e.stopPropagation(), onNav(playback.playing ? { kind: "pause" } : { kind: "play" }))}>
+          <img src={v.thumb} alt="" referrerPolicy="no-referrer" draggable={false} />
+          <span className="video-poster-state">
+            {playback.playing ? "▶ Playing" : "❚❚ Paused"}
+            {playerName ? ` on ${playerName}` : ""}
+          </span>
+        </button>
+      )}
+      <div className="viewer-caption video-caption">
+        <span className="viewer-count">
+          {screen.selected + 1} / {videos.length}
+        </span>
+        <span className="viewer-title">{v.title}</span>
+        <span className="viewer-source">
+          {[v.channel, v.published, v.duration !== null ? clock(v.duration) : ""].filter(Boolean).join(" · ")}
+          {playback.muted ? " · muted" : ""}
+        </span>
+      </div>
+    </div>
+  );
+}
+
 function FactView({ card }: { card: Card }) {
   if (card.body.kind !== "fact") return null;
   const { headline, detail, image } = card.body;
@@ -133,13 +210,13 @@ function Pending({ card }: { card: Card }) {
         <i />
         <i />
       </div>
-      <h2>{card.topic ? `Pulling up ${card.topic}…` : "Pulling that up…"}</h2>
+      <h2>{card.body.kind === "pending" && card.body.listening ? "Listening…" : card.topic ? `Pulling up ${card.topic}…` : "Pulling that up…"}</h2>
     </div>
   );
 }
 
 /** The main area of the stage when something's on screen. */
-export function CardView({ screen, onNav }: { screen: ScreenState; onNav: Nav }) {
+export function CardView({ screen, onNav, video }: { screen: ScreenState; onNav: Nav; video?: VideoContext }) {
   const card = screen.card;
   if (!card) return null;
   switch (card.body.kind) {
@@ -153,6 +230,12 @@ export function CardView({ screen, onNav }: { screen: ScreenState; onNav: Nav })
       );
     case "fact":
       return <FactView card={card} />;
+    case "videos":
+      return screen.selected !== null && screen.playback ? (
+        <VideoView card={card} screen={screen} video={video} onNav={onNav} />
+      ) : (
+        <VideoList card={card} screen={screen} onNav={onNav} />
+      );
     case "note":
       return <div className="note">{card.line}</div>;
   }

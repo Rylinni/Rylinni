@@ -102,7 +102,7 @@ export function Host({ roomId }: { roomId: string }) {
   const needsTap = micState === "ready" || micState === "interrupted" || micState === "starting";
 
   return (
-    <Stage state={state} captions={captions} onTap={poke} onNav={(command) => send({ type: "screen", command })}>
+    <Stage state={state} captions={captions} onTap={poke} onNav={(command) => send({ type: "screen", command })} send={send}>
       {needsTap && !state.replaced && (
         <div className="start-overlay" onClick={(e) => e.stopPropagation()}>
           <button className="btn primary huge" onClick={startMic} disabled={micState === "starting"}>

@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from "react";
-import type { NavCommand } from "../../../shared/protocol";
-import { CardView, JamieLine } from "./CardView";
+import type { ClientMessage, NavCommand } from "../../../shared/protocol";
+import { CardView, JamieLine, type VideoContext } from "./CardView";
 import type { RoomState } from "../lib/room-state";
 import { captionLines, speakerName } from "../lib/room-state";
 
@@ -88,10 +88,12 @@ interface StageProps {
   onTap?: () => void;
   /** Taps on what's showing (open a picture, step through them). */
   onNav?: (command: NavCommand) => void;
+  /** Sends this screen's video player reports; without it this screen never plays video sound. */
+  send?: (msg: ClientMessage) => void;
 }
 
 /** The shared screen: what goes on the TV, the iPad, the laptop, or the phone held sideways. */
-export function Stage({ state, captions, joinHint = true, children, onTap, onNav = () => {} }: StageProps) {
+export function Stage({ state, captions, joinHint = true, children, onTap, onNav = () => {}, send }: StageProps) {
   const level = useLiveLevel(state);
   const hasHost = state.devices.some((d) => d.role === "host");
   const { label } = statusText(state, hasHost);
@@ -110,7 +112,18 @@ export function Stage({ state, captions, joinHint = true, children, onTap, onNav
 
       <main className="stage-main">
         {card ? (
-          <CardView screen={state.screen} onNav={onNav} />
+          <CardView
+            screen={state.screen}
+            onNav={onNav}
+            video={
+              send && {
+                you: state.you,
+                devices: state.devices,
+                onState: (s) => send({ type: "video.state", state: s }),
+                onError: (id) => send({ type: "video.error", id }),
+              }
+            }
+          />
         ) : (
           <div className="idle">
             <div className="orb" data-live={live || undefined} style={{ ["--level" as string]: String(level) }} />

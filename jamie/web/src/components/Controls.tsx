@@ -75,8 +75,25 @@ export function ScreenButtons({
   onNav: (c: import("../../../shared/protocol").NavCommand) => void;
 }) {
   if (!screen.card && !screen.canGoBack) return null;
+  const pb = screen.playback;
   return (
     <>
+      {pb && (
+        <>
+          <button className="btn" onClick={() => onNav({ kind: "seek", by: -15 })} aria-label="Back 15 seconds">
+            −15s
+          </button>
+          <button className="btn" onClick={() => onNav(pb.playing ? { kind: "pause" } : { kind: "play" })}>
+            {pb.playing ? "Pause" : "Play"}
+          </button>
+          <button className="btn" onClick={() => onNav({ kind: "seek", by: 30 })} aria-label="Ahead 30 seconds">
+            +30s
+          </button>
+          <button className="btn" onClick={() => onNav({ kind: "mute", muted: !pb.muted })}>
+            {pb.muted ? "Unmute" : "Mute"}
+          </button>
+        </>
+      )}
       {(screen.selected !== null || screen.canGoBack) && (
         <button className="btn" onClick={() => onNav({ kind: "back" })}>
           Back
@@ -94,6 +111,13 @@ export function ScreenButtons({
 /** Arrow keys, Escape and number keys drive the screen on a laptop. */
 export function navFromKey(e: KeyboardEvent, screen: import("../../../shared/protocol").ScreenState): import("../../../shared/protocol").NavCommand | null {
   if (e.target instanceof HTMLInputElement || e.metaKey || e.ctrlKey || e.altKey) return null;
+  const pb = screen.playback;
+  if (pb) {
+    if (e.key === " " || e.key === "k") return pb.playing ? { kind: "pause" } : { kind: "play" };
+    if (e.key === "m") return { kind: "mute", muted: !pb.muted };
+    if (e.key === "ArrowRight" || e.key === "l") return { kind: "seek", by: 10 };
+    if (e.key === "ArrowLeft" || e.key === "j") return { kind: "seek", by: -10 };
+  }
   switch (e.key) {
     case "ArrowRight":
       return { kind: "next" };
@@ -108,5 +132,6 @@ export function navFromKey(e: KeyboardEvent, screen: import("../../../shared/pro
       return screen.selected !== null || !screen.card ? { kind: "back" } : { kind: "close" };
   }
   if (/^[1-9]$/.test(e.key) && screen.card?.body.kind === "images") return { kind: "select", index: Number(e.key) - 1 };
+  if (/^[1-9]$/.test(e.key) && screen.card?.body.kind === "videos") return { kind: "play", index: Number(e.key) - 1 };
   return null;
 }

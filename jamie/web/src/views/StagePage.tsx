@@ -46,7 +46,7 @@ export function StagePage({ roomId }: { roomId: string }) {
   }
 
   return (
-    <Stage state={state} captions={captions} joinHint={false} onTap={poke} onNav={nav}>
+    <Stage state={state} captions={captions} joinHint={false} onTap={poke} onNav={nav} send={send}>
       <ControlBar visible={visible}>
         <ScreenButtons screen={state.screen} onNav={nav} />
         <button className="btn" data-on={captions || undefined} onClick={() => setCaptions(!captions)}>

@@ -58,9 +58,11 @@ const claude = createServer((req, res) => {
     claudeRequests.push({ system: body.system, prompt });
     let out;
     if (String(body.system).includes("pull something up")) {
-      const plan = /how tall/i.test(prompt)
-        ? { understood: true, topic: "Burj Khalifa height", show: "fact", image_query: "Burj Khalifa", question: "How tall is the Burj Khalifa?", line: "Checking the Burj Khalifa." }
-        : { understood: true, topic: "Capotain hat", show: "images", image_query: "capotain hat pilgrim", question: "", line: "Here's a capotain, the tall Puritan hat." };
+      const plan = /Boiler Room/.test(prompt)
+        ? { understood: true, topic: "Charlotte de Witte set", show: "video", image_query: "", video_query: "Charlotte de Witte Boiler Room", question: "", line: "Here's her Boiler Room set." }
+        : /how tall/i.test(prompt)
+        ? { understood: true, topic: "Burj Khalifa height", show: "fact", image_query: "Burj Khalifa", video_query: "", question: "How tall is the Burj Khalifa?", line: "Checking the Burj Khalifa." }
+        : { understood: true, topic: "Capotain hat", show: "images", image_query: "capotain hat pilgrim", video_query: "", question: "", line: "Here's a capotain, the tall Puritan hat." };
       out = reply([{ type: "text", text: JSON.stringify(plan) }], "end_turn");
     } else {
       out = reply([{ type: "tool_use", id: "toolu_1", name: "present", input: {
@@ -90,6 +92,14 @@ const serper = createServer((req, res) => {
   req.on("data", (c) => (raw += c));
   req.on("end", () => {
     const { q } = JSON.parse(raw);
+    if (req.url.endsWith("/videos")) {
+      const ids = ["sq2MsyiBfDQ", "QeDDc3y6EmM", "er2lzvlfPCE", "dQw4w9WgXcQ", "jNQXAC9IVRw"];
+      const videos = ids.map((id, i) => ({ title: `${q} ${i + 1}`, link: `https://www.youtube.com/watch?v=${id}`, channel: "Boiler Room", duration: ["59:30", "1:59:28", "4:13", "3:33", "0:19"][i], date: "Nov 8, 2017" }));
+      videos.splice(2, 0, { title: "Not YouTube", link: "https://www.facebook.com/watch?v=1", duration: "0:36" });
+      res.setHeader("content-type", "application/json");
+      res.end(JSON.stringify({ videos }));
+      return;
+    }
     const images = Array.from({ length: 30 }, (_, i) => {
       const url = `${thumbs[i % Math.max(1, thumbs.length)] ?? "https://example.invalid/missing.jpg"}?n=${i}`;
       return { title: `${q} ${i + 1}`, imageUrl: url, thumbnailUrl: url, link: `https://example.com/${i}`, domain: `site${i % 4}.example` };
@@ -114,7 +124,7 @@ const server = spawn(process.execPath, ["dist/server/index.js"], {
     ANTHROPIC_API_KEY: "fake",
     JAMIE_ANTHROPIC_BASE_URL: `http://127.0.0.1:${claude.address().port}`,
     SERPER_API_KEY: "fake",
-    JAMIE_SERPER_URL: `http://127.0.0.1:${serper.address().port}/images`,
+    JAMIE_SERPER_URL: `http://127.0.0.1:${serper.address().port}`,
   },
   stdio: ["ignore", process.env.SMOKE_VERBOSE ? "inherit" : "ignore", "inherit"],
 });
@@ -236,6 +246,31 @@ try {
   await t.getByText("828 m (2,717 ft)").waitFor();
   await t.getByText("Actually it's about 2,700 feet", { exact: false }).waitFor();
   log("fact card on the TV:", (await t.locator(".fact-headline").textContent()).trim());
+
+  // A video: it plays on the TV (the paired screen), and the phone shows what's playing there.
+  await say("Jamie, play that Boiler Room set.");
+  await t.locator(".video-player .video-frame").waitFor({ timeout: 10000 });
+  await p.locator(".video-poster").waitFor({ timeout: 5000 });
+  await p.getByText("Playing on", { exact: false }).waitFor();
+  log("video: player on the TV,", (await p.locator(".video-poster-state").textContent()).trim(), "on the phone");
+  await t.waitForTimeout(4000);
+  const started = await t.locator(".video-frame iframe").count();
+  log(`YouTube player ${started ? "loaded" : "didn't load (no internet?)"} on the TV`);
+  if (shotsDir) await t.screenshot({ path: `${shotsDir}/tv-video.png` });
+  await say("Pause it.");
+  await p.getByText("Paused", { exact: false }).waitFor({ timeout: 3000 });
+  await say("Skip ahead 30 seconds.");
+  await p.getByText("Playing on", { exact: false }).waitFor({ timeout: 3000 });
+  await say("Show me the other videos.");
+  await t.locator(".video-tile").first().waitFor({ timeout: 3000 });
+  const lengths = await t.locator(".video-length").allTextContents();
+  log(`video list: ${await t.locator(".video-tile").count()} YouTube videos, lengths ${lengths.join(", ")}`);
+  if (lengths.length !== 5 || lengths[0] !== "59:30") fail("expected 5 YouTube videos with their lengths");
+  await t.waitForTimeout(1500);
+  const thumbs = await t.$$eval(".video-thumb img", (imgs) => imgs.filter((i) => i.complete && i.naturalWidth > 0).length);
+  log(`video thumbnails loaded: ${thumbs} / ${lengths.length}`);
+  if (shotsDir) await t.screenshot({ path: `${shotsDir}/tv-video-list.png` });
+  await say("Close it.");
 
   if (shotsDir) {
     await t.waitForTimeout(2000);
