@@ -15,6 +15,7 @@ import { DeepgramTranscriber } from "./transcriber/deepgram.js";
 import { ClaudeBrain } from "./jamie/brain.js";
 import type { DeskDeps } from "./jamie/desk.js";
 import { OpenImages, SerperImages } from "./jamie/images.js";
+import { SerperVideos } from "./jamie/videos.js";
 import type { TranscriberFactory } from "./transcriber/types.js";
 
 const OWNER_COOKIE = "jamie_owner";
@@ -60,10 +61,12 @@ export async function buildApp(config: Config, deps: AppDeps = {}): Promise<Fast
                 apiKey: config.anthropicApiKey,
                 baseURL: config.anthropicBaseUrl,
                 model: config.model,
+                fastModel: config.fastModel,
                 log: (info, msg) => app.log.info(info, msg),
               })
             : null,
-          images: config.serperApiKey ? new SerperImages(config.serperApiKey, config.serperUrl) : new OpenImages(),
+          images: config.serperApiKey ? new SerperImages(config.serperApiKey, `${config.serperUrl}/images`) : new OpenImages(),
+          videos: config.serperApiKey ? new SerperVideos(config.serperApiKey, `${config.serperUrl}/videos`) : null,
           // Never log what was said or searched; only timings and counts.
           log: (info, msg) => app.log.info(info, msg),
         };
@@ -259,6 +262,12 @@ export async function buildApp(config: Config, deps: AppDeps = {}): Promise<Fast
           case "screen":
             if (isNavCommand(msg.command)) room.navigate(msg.command);
             break;
+          case "video.state":
+            if (msg.state === "playing" || msg.state === "paused" || msg.state === "ended") room.videoState(client, msg.state);
+            break;
+          case "video.error":
+            if (typeof msg.id === "string") room.videoError(client, msg.id);
+            break;
           case "ping":
             client.send({ type: "pong" });
             break;
@@ -329,7 +338,17 @@ function isNavCommand(c: unknown): c is NavCommand {
     case "previous":
     case "back":
     case "close":
+    case "pause":
       return true;
+    case "play":
+      return cmd.index === undefined || (Number.isInteger(cmd.index) && (cmd.index as number) >= 0 && (cmd.index as number) < 100);
+    case "mute":
+      return typeof (c as { muted?: unknown }).muted === "boolean";
+    case "seek": {
+      const { to, by } = c as { to?: unknown; by?: unknown };
+      const ok = (n: unknown) => n === undefined || (typeof n === "number" && Number.isFinite(n) && Math.abs(n) < 86_400);
+      return ok(to) && ok(by) && (to !== undefined || by !== undefined);
+    }
     default:
       return false;
   }

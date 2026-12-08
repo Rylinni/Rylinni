@@ -32,7 +32,7 @@ class FakeBrain implements Brain {
     this.plans.push(input);
     await new Promise((r) => setTimeout(r, this.planDelay));
     if (signal?.aborted) throw new Error("aborted");
-    return { understood: true, topic: "Capotain hat", show: "images", imageQuery: "capotain hat", question: "", line: "Here's a capotain.", ...this.planResult };
+    return { understood: true, topic: "Capotain hat", show: "images", imageQuery: "capotain hat", videoQuery: "", question: "", line: "Here's a capotain.", ...this.planResult };
   }
   async research(): Promise<FactResult> {
     await new Promise((r) => setTimeout(r, this.researchDelay));

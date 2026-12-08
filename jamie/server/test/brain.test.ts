@@ -54,7 +54,7 @@ describe("ClaudeBrain", () => {
       ]),
     );
     const plan = await brain().plan({ transcript: "[Speaker 1] what's that hat", request: "pull that up", onScreen: null });
-    expect(plan).toEqual({ understood: true, topic: "Capotain hat", show: "images", imageQuery: "capotain hat", question: "", line: "Here's a capotain." });
+    expect(plan).toEqual({ understood: true, topic: "Capotain hat", show: "images", imageQuery: "capotain hat", videoQuery: "", question: "", line: "Here's a capotain." });
     const { headers, body } = seen[0];
     expect(headers["x-api-key"] ?? headers.authorization).toMatch(/^(Bearer )?test-key$/);
     expect(String(headers["anthropic-beta"])).toContain("server-side-fallback-2026-07-01");
@@ -94,7 +94,7 @@ describe("ClaudeBrain", () => {
         "tool_use",
       ),
     );
-    const plan = { understood: true, topic: "1999 Tour winner", show: "fact" as const, imageQuery: "", question: "Who won the 1999 Tour de France?", line: "" };
+    const plan = { understood: true, topic: "1999 Tour winner", show: "fact" as const, imageQuery: "", videoQuery: "", question: "Who won the 1999 Tour de France?", line: "" };
     const fact = await brain().research({ transcript: "", plan });
     expect(fact).toEqual({
       headline: "Lance Armstrong",

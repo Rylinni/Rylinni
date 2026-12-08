@@ -9,7 +9,7 @@ export interface ImageSearch {
 const USER_AGENT = "Jamie/0.1 (personal conversation assistant)";
 const TIMEOUT_MS = 6000;
 
-function withTimeout(signal?: AbortSignal): AbortSignal {
+export function withTimeout(signal?: AbortSignal): AbortSignal {
   const t = AbortSignal.timeout(TIMEOUT_MS);
   return signal ? AbortSignal.any([signal, t]) : t;
 }

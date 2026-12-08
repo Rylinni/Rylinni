@@ -80,6 +80,7 @@ export class Room {
     }
     this.clients.add(client);
     this.emptySince = null;
+    this.choosePlayer();
     client.send({ type: "snapshot", room: this.snapshot(client.id) });
     this.broadcastDevices();
   }
@@ -91,7 +92,27 @@ export class Room {
       this.stopListening();
     }
     if (this.clients.size === 0) this.emptySince = now;
+    this.choosePlayer();
     this.broadcastDevices();
+  }
+
+  /**
+   * One screen plays a video's sound, so the room doesn't hear it twice: a paired screen
+   * (TV browser, laptop) if there is one, otherwise the mic phone (which AirPlay mirrors to the TV).
+   */
+  private choosePlayer(): void {
+    const all = [...this.clients];
+    const player = all.find((c) => c.role === "stage") ?? all.find((c) => c.role === "host") ?? null;
+    this.screen.setPlayer(player?.id ?? null);
+  }
+
+  /** The playing screen's own report: started, paused, finished, or can't play it. */
+  videoState(from: Client, state: "playing" | "paused" | "ended"): void {
+    if (this.screen.state().playback?.player === from.id) this.screen.playerState(state);
+  }
+
+  videoError(from: Client, id: string): void {
+    if (this.screen.state().playback?.player === from.id) this.screen.unplayable(id);
   }
 
   startListening(by: Client): void {
@@ -106,9 +127,12 @@ export class Room {
     }
     this.setStatus({ listening: true, transcriber: "connecting" });
     const transcriber = this.createTranscriber({
-      interim: (interim) => this.onInterim(interim),
+      interim: (interim) => {
+        this.onInterim(interim);
+        if (interim) this.desk?.speaking();
+      },
       final: (runs) => {
-        const segments = this.transcript.addFinal(runs, "speech");
+        const segments = this.transcript.addFinal(runs, "speech", this.screen.videoPlaying);
         this.broadcast({ type: "transcript.final", segments });
         this.desk?.heard(segments);
       },
@@ -148,7 +172,7 @@ export class Room {
     this.broadcast({ type: "transcript.final", segments });
     this.broadcast({ type: "utterance.end" });
     this.desk?.heard(segments);
-    this.desk?.paused();
+    this.desk?.paused(true);
   }
 
   /** A tap or click on a screen: open a picture, scroll, close. */

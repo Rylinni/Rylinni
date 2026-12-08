@@ -37,12 +37,13 @@ export class Transcript {
 
   constructor(private readonly cap = 1000) {}
 
-  addFinal(runs: SpeakerRun[], source: Segment["source"], now = Date.now()): Segment[] {
+  /** `media`: heard while a video played, so possibly the video itself. */
+  addFinal(runs: SpeakerRun[], source: Segment["source"], media = false, now = Date.now()): Segment[] {
     const added: Segment[] = [];
     for (const run of runs) {
       const text = run.text.trim();
       if (!text) continue;
-      const seg: Segment = { id: `s${++this.seq}`, speaker: run.speaker, text, source, at: now };
+      const seg: Segment = { id: `s${++this.seq}`, speaker: run.speaker, text, source, at: now, ...(media ? { media: true } : {}) };
       this.segments.push(seg);
       added.push(seg);
     }

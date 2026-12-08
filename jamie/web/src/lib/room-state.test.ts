@@ -40,7 +40,7 @@ describe("roomReducer", () => {
           segments: [],
           interim: { speaker: 0, text: "pull" },
           devices: [],
-          screen: { card: null, selected: null, scroll: 0, canGoBack: false },
+          screen: { card: null, selected: null, playback: null, scroll: 0, canGoBack: false },
           you: "me",
         },
       },

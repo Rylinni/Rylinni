@@ -6,8 +6,10 @@ export interface PullUpPlan {
   /** False when it's unclear what was meant; `line` then asks. */
   understood: boolean;
   topic: string;
-  show: "images" | "fact" | "both";
+  show: "images" | "fact" | "both" | "video";
   imageQuery: string;
+  /** What to search YouTube for, when show is "video". */
+  videoQuery: string;
   question: string;
   line: string;
 }
@@ -28,10 +30,22 @@ export interface PlanInput {
   onScreen: string | null;
 }
 
+export interface AddressedInput {
+  /** Recent conversation, one "[Speaker 1] ..." line per turn. */
+  transcript: string;
+  /** The line to judge (already in the transcript, last). */
+  utterance: string;
+  onScreen: string | null;
+  /** Jamie was spoken to or put something up in the last minute or so. */
+  engaged: boolean;
+}
+
 /** Jamie's judgment. Claude in production; a stand-in in tests. */
 export interface Brain {
   plan(input: PlanInput, signal?: AbortSignal): Promise<PullUpPlan>;
   research(input: { transcript: string; plan: PullUpPlan }, signal?: AbortSignal): Promise<FactResult>;
+  /** Was this line, said without "Jamie", meant for Jamie? */
+  addressed?(input: AddressedInput, signal?: AbortSignal): Promise<boolean>;
 }
 
 export class RefusedError extends Error {}
@@ -51,8 +65,9 @@ How to read the request:
 
 Fields:
 - topic: 2 to 6 words naming what's being pulled up, e.g. "Capotain hat", "1999 Tour de France winner".
-- show: "images" when seeing it is the point (an object, place, person, animal, outfit, building, artwork). "fact" when the answer is a fact, number, date, name, or a claim to check. "both" when there's a fact to get and a picture clearly helps too.
-- image_query: what you'd type into Google Images to get the best picture of exactly this. Specific beats short. Empty only when a picture wouldn't help at all.
+- show: "images" when seeing it is the point (an object, place, person, animal, outfit, building, artwork). "fact" when the answer is a fact, number, date, name, or a claim to check. "both" when there's a fact to get and a picture clearly helps too. "video" when they want to watch or hear something: a video or clip they mention, a song or performance, a trailer, a speech, a famous moment, or anything they ask you to play.
+- image_query: what you'd type into Google Images to get the best picture of exactly this. Specific beats short. Empty only when a picture wouldn't help at all, and for "video".
+- video_query: for "video", what you'd type into YouTube to find exactly that video (artist and song, event and year, channel names if mentioned). Empty otherwise.
 - question: the precise question to look up, or empty for images only.
 - line: what you say as it comes up on screen, one short sentence ("Here's a capotain, the tall Puritan hat."). For facts, say what you're checking, not the answer ("Checking who won in '99."). Don't state facts you aren't sure of.`;
 
@@ -70,12 +85,13 @@ Be quick: one or two searches is usually enough. Only hedge if the sources genui
 const PLAN_SCHEMA = {
   type: "object",
   additionalProperties: false,
-  required: ["understood", "topic", "show", "image_query", "question", "line"],
+  required: ["understood", "topic", "show", "image_query", "video_query", "question", "line"],
   properties: {
     understood: { type: "boolean" },
     topic: { type: "string" },
-    show: { type: "string", enum: ["images", "fact", "both"] },
+    show: { type: "string", enum: ["images", "fact", "both", "video"] },
     image_query: { type: "string" },
+    video_query: { type: "string" },
     question: { type: "string" },
     line: { type: "string" },
   },
@@ -106,9 +122,24 @@ const PRESENT_TOOL = {
   },
 };
 
+const ADDRESSED_SYSTEM = `You listen in on a live conversation between a few people. One of the voices they can talk to is Jamie, an assistant that puts pictures, videos and answers on a shared screen. People mostly talk to each other; sometimes they ask Jamie for something without saying its name.
+
+Decide whether the last line was said to Jamie: a request or question for Jamie to act on (show, find, play, look up, answer) rather than something said to the others in the room.
+
+Lean towards no. People ask each other questions all the time ("what time is it?", "did you see that game?") and those aren't for Jamie. Say yes when the line asks for something only Jamie could do (put something on screen, look something up), or follows straight on from Jamie's last answer as a follow-up for Jamie, or is worded like a request to an assistant ("can you show us...", "now play the other one").`;
+
+const ADDRESSED_SCHEMA = {
+  type: "object",
+  additionalProperties: false,
+  required: ["for_jamie"],
+  properties: { for_jamie: { type: "boolean" } },
+} as const;
+
 export interface ClaudeBrainOptions {
   apiKey: string;
   model: string;
+  /** For the quick "was that for Jamie?" check; defaults to `model`. */
+  fastModel?: string;
   /** Always passed explicitly so a stray ANTHROPIC_BASE_URL in the environment is never used. */
   baseURL: string;
   log?: (info: Record<string, unknown>, msg: string) => void;
@@ -152,6 +183,7 @@ export class ClaudeBrain implements Brain {
       topic: string;
       show: PullUpPlan["show"];
       image_query: string;
+      video_query: string;
       question: string;
       line: string;
     };
@@ -160,9 +192,38 @@ export class ClaudeBrain implements Brain {
       topic: raw.topic.trim(),
       show: raw.show,
       imageQuery: raw.image_query.trim(),
+      videoQuery: (raw.video_query ?? "").trim(),
       question: raw.question.trim(),
       line: raw.line.trim(),
     };
+  }
+
+  async addressed(input: AddressedInput, signal?: AbortSignal): Promise<boolean> {
+    const started = Date.now();
+    const res = await this.client.beta.messages.create(
+      {
+        model: this.opts.fastModel ?? this.opts.model,
+        max_tokens: 2000,
+        output_config: { effort: "low", format: { type: "json_schema", schema: ADDRESSED_SCHEMA } },
+        system: ADDRESSED_SYSTEM,
+        messages: [
+          {
+            role: "user",
+            content:
+              `Conversation so far (most recent last):\n${input.transcript || "(nothing yet)"}\n\n` +
+              `On screen right now: ${input.onScreen ?? "nothing"}\n` +
+              `Jamie was ${input.engaged ? "just" : "not recently"} spoken to.\n\n` +
+              `The last line: "${input.utterance}"\nWas it said to Jamie?`,
+          },
+        ],
+      },
+      { signal, timeout: 8_000 },
+    );
+    this.logUsage("addressed", res, started);
+    if (res.stop_reason === "refusal") return false;
+    const text = res.content.find((b) => b.type === "text");
+    if (!text || text.type !== "text") return false;
+    return (JSON.parse(text.text) as { for_jamie?: boolean }).for_jamie === true;
   }
 
   async research(input: { transcript: string; plan: PullUpPlan }, signal?: AbortSignal): Promise<FactResult> {

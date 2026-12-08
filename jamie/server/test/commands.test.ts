@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { detectCommand, explicitSubject } from "../src/jamie/commands.js";
+import { detectCommand, explicitSubject, looksAddressable, soundsFinished } from "../src/jamie/commands.js";
 
 const idle = { screenActive: false, showingImages: false };
 const images = { screenActive: true, showingImages: true };
@@ -91,5 +91,82 @@ describe("explicitSubject", () => {
     ["Can you look it up?", ""],
   ])("%j → %j", (text, subject) => {
     expect(explicitSubject(text)).toBe(subject);
+  });
+});
+
+const videos = { screenActive: true, showingImages: false, showingVideos: true };
+const playing = { ...videos, videoPlaying: true };
+
+describe("video controls", () => {
+  it.each([
+    ["Play the second one.", { kind: "play", index: 1 }],
+    ["Jamie, play number 3.", { kind: "play", index: 2 }],
+    ["Pause it.", { kind: "pause" }],
+    ["Jamie, stop the video.", { kind: "pause" }],
+    ["Hold on.", { kind: "pause" }],
+    ["Play.", { kind: "play" }],
+    ["Keep playing.", { kind: "play" }],
+    ["Mute it.", { kind: "mute", muted: true }],
+    ["Unmute.", { kind: "mute", muted: false }],
+    ["Skip ahead 30 seconds.", { kind: "seek", by: 30 }],
+    ["Jamie, fast forward two minutes.", { kind: "seek", by: 120 }],
+    ["Skip ahead.", { kind: "seek", by: 30 }],
+    ["Go back 10 seconds.", { kind: "seek", by: -10 }],
+    ["Rewind.", { kind: "seek", by: -15 }],
+    ["Start it over.", { kind: "seek", to: 0 }],
+    ["Jamie, skip to 2 minutes.", { kind: "seek", to: 120 }],
+    ["Jamie, jump to 1:30.", { kind: "seek", to: 90 }],
+    ["Show me the other videos.", { kind: "back" }],
+    ["Next one.", { kind: "next" }],
+    ["Go back.", { kind: "back" }],
+  ])("%j", (text, command) => {
+    expect(detectCommand(text, videos)).toEqual({ kind: "nav", command });
+  });
+
+  it("while a video plays, only very short commands count without the name", () => {
+    expect(detectCommand("Pause.", playing)).toEqual({ kind: "nav", command: { kind: "pause" } });
+    expect(detectCommand("Play the third one.", playing)).toEqual({ kind: "nav", command: { kind: "play", index: 2 } });
+    expect(detectCommand("And then we had to stop the car.", playing)).toBeNull();
+    expect(detectCommand("Jamie, skip ahead 30 seconds.", playing)).toEqual({ kind: "nav", command: { kind: "seek", by: 30 } });
+  });
+
+  it("the video's own talk doesn't start a pull-up", () => {
+    expect(detectCommand("Show me a picture.", playing)).toBeNull();
+    expect(detectCommand("Jamie, pull up the lyrics.", playing)).toEqual({ kind: "pull_up" });
+  });
+
+  it("video requests are pull-ups", () => {
+    expect(detectCommand("Jamie, play that Charlotte de Witte set.", idle)).toEqual({ kind: "pull_up" });
+    expect(detectCommand("Play that video.", idle)).toEqual({ kind: "pull_up" });
+    expect(explicitSubject("Jamie, can you play the video of the Boiler Room set")).toBe("the boiler room set");
+  });
+});
+
+describe("follow-ups without the name", () => {
+  it("count while Jamie is engaged", () => {
+    expect(detectCommand("Now show me what his house looks like, the one in Malibu.", idle)).toBeNull();
+    expect(detectCommand("Now show me what his house looks like, the one in Malibu.", { ...idle, engaged: true })).toEqual({ kind: "pull_up" });
+    expect(detectCommand("What about the second album?", { ...idle, engaged: true })).toEqual({ kind: "pull_up" });
+  });
+});
+
+describe("looksAddressable", () => {
+  it.each(["Can you show us where that is?", "How old is he now?", "Play the one from the concert", "what's the name of that hat"])("%j could be for Jamie", (t) => {
+    expect(looksAddressable(t)).toBe(true);
+  });
+  it.each(["Yeah, that was a great trip.", "Okay.", "I think it was in April"])("%j is just talk", (t) => {
+    expect(looksAddressable(t)).toBe(false);
+  });
+});
+
+describe("soundsFinished", () => {
+  it.each([
+    ["Jamie, pull that up.", true],
+    ["Jamie, how tall is it?", true],
+    ["Jamie, can you pull up", false],
+    ["Jamie, can you pull up that video from.", false],
+    ["Jamie, pull up the video of the", false],
+  ])("%j → %s", (t, done) => {
+    expect(soundsFinished(t)).toBe(done);
   });
 });

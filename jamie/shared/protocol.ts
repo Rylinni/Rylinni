@@ -21,6 +21,8 @@ export interface Segment {
   source: "speech" | "typed";
   /** Wall-clock time the segment was finalized (epoch ms). */
   at: number;
+  /** Heard while a video was playing: it may be the video's own sound, so it isn't used as conversation. */
+  media?: boolean;
 }
 
 export interface Interim {
@@ -57,15 +59,32 @@ export interface ImageResult {
   height?: number;
 }
 
+export interface VideoResult {
+  /** YouTube video id. */
+  id: string;
+  title: string;
+  channel: string;
+  /** Length in seconds, when known. */
+  duration: number | null;
+  /** e.g. "Nov 8, 2017". */
+  published: string;
+  /** Thumbnail (https). */
+  thumb: string;
+  /** The video's page on YouTube. */
+  url: string;
+}
+
 export interface SourceLink {
   title: string;
   url: string;
 }
 
 export type CardBody =
-  | { kind: "pending" }
+  /** listening: still hearing the rest of the request. */
+  | { kind: "pending"; listening?: boolean }
   | { kind: "images"; query: string; images: ImageResult[]; fact?: { headline: string; detail: string } }
   | { kind: "fact"; headline: string; detail: string; image: ImageResult | null }
+  | { kind: "videos"; query: string; videos: VideoResult[] }
   /** Just Jamie's line, e.g. when Jamie needs the request repeated. */
   | { kind: "note" };
 
@@ -81,10 +100,22 @@ export interface Card {
   sources: SourceLink[];
 }
 
+/** The open video: what every screen agrees on. Only the `player` screen plays it, so there's one sound. */
+export interface Playback {
+  playing: boolean;
+  muted: boolean;
+  /** Increases with each jump, so a player applies each one once. */
+  seek: { seq: number; to: number | null; by: number | null };
+  /** Device id of the screen that plays the sound; null when no screen can. */
+  player: string | null;
+}
+
 export interface ScreenState {
   card: Card | null;
-  /** Index of the enlarged image, if one is open. */
+  /** Index of the enlarged image or the open video, if one is open. */
   selected: number | null;
+  /** Set while a video is open. */
+  playback: Playback | null;
   /** How many steps the image grid is scrolled down. */
   scroll: number;
   /** Whether "go back" has an earlier card to return to. */
@@ -98,9 +129,15 @@ export type NavCommand =
   | { kind: "next" }
   | { kind: "previous" }
   | { kind: "back" }
-  | { kind: "close" };
+  | { kind: "close" }
+  /** Videos: play (the open one, or open and play the selected one), pause, sound, jump. */
+  | { kind: "play"; index?: number }
+  | { kind: "pause" }
+  | { kind: "mute"; muted: boolean }
+  /** Jump to `to` seconds, or by `by` seconds from where it is. */
+  | { kind: "seek"; to?: number; by?: number };
 
-export const EMPTY_SCREEN: ScreenState = { card: null, selected: null, scroll: 0, canGoBack: false };
+export const EMPTY_SCREEN: ScreenState = { card: null, selected: null, playback: null, scroll: 0, canGoBack: false };
 
 export interface RoomSnapshot {
   id: string;
@@ -134,6 +171,10 @@ export type ClientMessage =
   | { type: "listen.stop" }
   | { type: "say"; text: string }
   | { type: "screen"; command: NavCommand }
+  /** From the screen playing a video: it started, paused or ended on its own (or by its own controls). */
+  | { type: "video.state"; state: "playing" | "paused" | "ended" }
+  /** From the screen playing a video: YouTube won't play this one here (embedding off, removed). */
+  | { type: "video.error"; id: string }
   | { type: "ping" };
 
 export const MAX_SAY_LENGTH = 500;
