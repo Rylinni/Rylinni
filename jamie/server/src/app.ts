@@ -63,7 +63,7 @@ export async function buildApp(config: Config, deps: AppDeps = {}): Promise<Fast
                 log: (info, msg) => app.log.info(info, msg),
               })
             : null,
-          images: config.serperApiKey ? new SerperImages(config.serperApiKey) : new OpenImages(),
+          images: config.serperApiKey ? new SerperImages(config.serperApiKey, config.serperUrl) : new OpenImages(),
           // Never log what was said or searched; only timings and counts.
           log: (info, msg) => app.log.info(info, msg),
         };

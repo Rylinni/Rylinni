@@ -19,6 +19,8 @@ export interface Config {
   model: string;
   /** Google Images via serper.dev; without it, images come from Wikipedia and Openverse. */
   serperApiKey: string | null;
+  /** Where Serper is reached; only tests point it elsewhere. */
+  serperUrl: string;
   /** Built web app to serve, if present. */
   webDir: string;
 }
@@ -49,6 +51,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     anthropicBaseUrl: env.JAMIE_ANTHROPIC_BASE_URL?.trim() || "https://api.anthropic.com",
     model: env.JAMIE_MODEL?.trim() || "claude-opus-5-5",
     serperApiKey: env.SERPER_API_KEY?.trim() || null,
+    serperUrl: env.JAMIE_SERPER_URL?.trim() || "https://google.serper.dev/images",
     // dist/server/index.js -> dist/web
     webDir: env.WEB_DIR || path.resolve(here, "../web"),
   };

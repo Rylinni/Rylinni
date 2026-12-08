@@ -1,6 +1,7 @@
 // End-to-end check in a real browser, with a simulated microphone, a fake Deepgram and a fake Claude
-// (scripted answers: this checks the plumbing and the screens, not Claude's judgment). Images come from
-// the real keyless image search, so it needs internet access.
+// (scripted answers: this checks the plumbing and the screens, not Claude's judgment) and a fake Serper
+// that returns 30 results, as Google Images does. Its pictures are real Wikipedia thumbnails, so it needs
+// internet access to show them (the layout checks pass without).
 //   npm run build && npm run smoke [-- --screenshots <dir>]
 // Needs Playwright with Chromium available (not a project dependency).
 import { spawn } from "node:child_process";
@@ -77,6 +78,28 @@ const claude = createServer((req, res) => {
 });
 await new Promise((r) => claude.listen(0, "127.0.0.1", r));
 
+// ---- Fake Serper: 30 results, like Google Images. The pictures are real Wikipedia thumbnails, repeated.
+const thumbs = [];
+try {
+  const res = await fetch("https://en.wikipedia.org/w/rest.php/v1/search/page?q=hat&limit=10", { headers: { "user-agent": "jamie-smoke-test" } });
+  for (const page of (await res.json()).pages ?? []) if (page.thumbnail?.url) thumbs.push(`https:${page.thumbnail.url.replace(/^https?:/, "")}`);
+} catch {}
+if (!thumbs.length) log("no internet for pictures: tiles will show placeholders");
+const serper = createServer((req, res) => {
+  let raw = "";
+  req.on("data", (c) => (raw += c));
+  req.on("end", () => {
+    const { q } = JSON.parse(raw);
+    const images = Array.from({ length: 30 }, (_, i) => {
+      const url = `${thumbs[i % Math.max(1, thumbs.length)] ?? "https://example.invalid/missing.jpg"}?n=${i}`;
+      return { title: `${q} ${i + 1}`, imageUrl: url, thumbnailUrl: url, link: `https://example.com/${i}`, domain: `site${i % 4}.example` };
+    });
+    res.setHeader("content-type", "application/json");
+    res.end(JSON.stringify({ images }));
+  });
+});
+await new Promise((r) => serper.listen(0, "127.0.0.1", r));
+
 // ---- The built server.
 const port = 18000 + Math.floor(Math.random() * 1000);
 const server = spawn(process.execPath, ["dist/server/index.js"], {
@@ -90,7 +113,8 @@ const server = spawn(process.execPath, ["dist/server/index.js"], {
     DEEPGRAM_URL: `ws://127.0.0.1:${dg.address().port}/v1/listen`,
     ANTHROPIC_API_KEY: "fake",
     JAMIE_ANTHROPIC_BASE_URL: `http://127.0.0.1:${claude.address().port}`,
-    SERPER_API_KEY: "",
+    SERPER_API_KEY: "fake",
+    JAMIE_SERPER_URL: `http://127.0.0.1:${serper.address().port}/images`,
   },
   stdio: ["ignore", process.env.SMOKE_VERBOSE ? "inherit" : "ignore", "inherit"],
 });
@@ -174,6 +198,13 @@ try {
   const planAsk = claudeRequests.find((q) => String(q.system).includes("pull something up"));
   if (!planAsk?.prompt.includes("capotain")) fail("Claude wasn't given the conversation");
   await p.locator(".tile").first().waitFor({ timeout: 5000 });
+  // Tiles keep their 4:3 shape and never overlap, however many pictures there are (a long grid scrolls).
+  for (const [name, page] of [["TV", t], ["phone", p]]) {
+    const boxes = await page.$$eval(".tile", (ts) => ts.map((el) => { const r = el.getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height }; }));
+    const squashed = boxes.filter((b) => Math.abs(b.h - b.w * 0.75) > 2).length;
+    const overlaps = boxes.some((a, i) => boxes.some((b, j) => j > i && a.x < b.x + b.w - 1 && b.x < a.x + a.w - 1 && a.y < b.y + b.h - 1 && b.y < a.y + a.h - 1));
+    if (squashed || overlaps) fail(`${name} grid: ${squashed} squashed tile(s)${overlaps ? ", tiles overlap" : ""}`);
+  }
   await t.waitForTimeout(2500); // let pictures load
   const loaded = await t.$$eval(".tile img", (imgs) => imgs.filter((i) => i.complete && i.naturalWidth > 0).length);
   log(`pictures loaded in the TV browser: ${loaded}`);
@@ -234,6 +265,7 @@ try {
   dg.close();
   claude.closeAllConnections();
   claude.close();
+  serper.close();
 }
 console.log(process.exitCode ? "SMOKE FAILED" : "SMOKE PASSED");
 process.exit();
