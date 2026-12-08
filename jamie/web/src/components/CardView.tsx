@@ -4,7 +4,7 @@ import type { Card, ImageResult, NavCommand, ScreenState } from "../../../shared
 type Nav = (command: NavCommand) => void;
 
 /** An image that falls back to a smaller copy, then to a numbered placeholder, if it won't load. */
-function Picture({ image, big, className }: { image: ImageResult; big?: boolean; className?: string }) {
+function Picture({ image, big, className, onLoad }: { image: ImageResult; big?: boolean; className?: string; onLoad?: () => void }) {
   const sources = big ? [image.url, image.thumb] : [image.thumb, image.url];
   const [attempt, setAttempt] = useState(0);
   useEffect(() => setAttempt(0), [image.url]);
@@ -19,6 +19,7 @@ function Picture({ image, big, className }: { image: ImageResult; big?: boolean;
       decoding="async"
       draggable={false}
       onError={() => setAttempt((a) => a + 1)}
+      onLoad={onLoad}
     />
   );
 }
@@ -63,6 +64,7 @@ function ImageGrid({ card, screen, onNav }: { card: Card; screen: ScreenState; o
 }
 
 function ImageViewer({ card, index, onNav }: { card: Card; index: number; onNav: Nav }) {
+  const [loaded, setLoaded] = useState<string | null>(null);
   if (card.body.kind !== "images") return null;
   const images = card.body.images;
   const img = images[index];
@@ -76,7 +78,11 @@ function ImageViewer({ card, index, onNav }: { card: Card; index: number; onNav:
           onNav({ kind: "back" });
         }}
       >
-        <Picture image={img} big className="viewer-img" />
+        {/* The grid's small copy, already loaded, holds the frame while the full picture comes in. */}
+        {loaded !== img.url && img.thumb && img.thumb !== img.url && (
+          <img className="viewer-thumb" src={img.thumb} alt="" referrerPolicy="no-referrer" draggable={false} />
+        )}
+        <Picture key={img.url} image={img} big className="viewer-img" onLoad={() => setLoaded(img.url)} />
       </button>
       <div className="viewer-caption">
         <span className="viewer-count">
