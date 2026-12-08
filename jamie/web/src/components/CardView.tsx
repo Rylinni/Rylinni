@@ -111,7 +111,8 @@ function FactView({ card }: { card: Card }) {
   return (
     <div className={`fact ${image ? "with-image" : ""}`}>
       <div className="fact-text">
-        {card.topic && <div className="fact-topic">{card.topic}</div>}
+        {/* While the answer is being looked up, the topic stands in as the headline. */}
+        {card.topic && headline && <div className="fact-topic">{card.topic}</div>}
         <div className="fact-headline">{headline || card.topic}</div>
         {detail && <p className="fact-detail">{detail}</p>}
       </div>

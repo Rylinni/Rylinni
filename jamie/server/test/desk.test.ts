@@ -121,6 +121,26 @@ describe("pull that up", () => {
     expect(body?.kind === "fact" ? body.image?.url : "").toContain("Lance%20Armstrong");
   });
 
+  it("shows a picture of the subject while a fact is still being looked up", async () => {
+    const { room, client, brain, screens, last } = setup();
+    brain.planResult = { topic: "Burj Khalifa height", show: "fact", imageQuery: "Burj Khalifa", question: "How tall is the Burj Khalifa?", line: "Checking the Burj Khalifa." };
+    brain.researchDelay = 80;
+    room.say(client, "Jamie, how tall is the Burj Khalifa?");
+    await until(() => last()?.card?.status === "ready");
+    const early = screens.find((s) => s.card?.status === "working" && s.card.body.kind === "fact");
+    expect(early?.card?.body).toMatchObject({ kind: "fact", headline: "", image: { url: expect.stringContaining("Burj%20Khalifa") } });
+    expect(last()?.card?.body).toMatchObject({ kind: "fact", headline: "Lance Armstrong" });
+  });
+
+  it("drops the early picture for a note when the fact can't be found", async () => {
+    const { room, client, brain, last } = setup();
+    brain.planResult = { show: "fact", question: "How tall?" };
+    brain.factResult = new Error("search down");
+    room.say(client, "Jamie, how tall is that?");
+    await until(() => last()?.card?.status === "failed");
+    expect(last()?.card?.body.kind).toBe("note");
+  });
+
   it("shows pictures first, then adds the fact, when both are wanted", async () => {
     const { room, client, brain, screens, last } = setup();
     brain.planResult = { show: "both", question: "When were capotains worn?" };

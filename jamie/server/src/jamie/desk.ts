@@ -192,6 +192,9 @@ export class Desk {
           sources: imageSources(found),
           status: wantFact ? "working" : "ready",
         });
+      } else if (wantFact && found.length > 0) {
+        // A fact takes a while to research; show the thing itself while it does, then fill in the answer.
+        this.update(job, { body: { kind: "fact", headline: "", detail: "", image: found[0] }, sources: imageSources(found) });
       }
       log?.({ ms: Date.now() - started, images: found.length, provider: images.name }, "pull-up images");
 
