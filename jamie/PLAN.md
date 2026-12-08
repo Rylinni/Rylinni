@@ -10,7 +10,7 @@ Two or more people talk in a room. Jamie listens through a phone. It follows the
 
 1. Open Jamie on an iPhone, tap Start and mirror to an Apple TV. Within about 30 seconds, the conversation is being followed.
 2. "Pull that up" puts *something* relevant on screen in under ~4 seconds, then improves it if a better result arrives.
-3. In a normal hour of conversation, Jamie shows something on its own initiative roughly 3–8 times. Most of those should feel welcome, not noisy.
+3. Jamie shows things unprompted as often as they genuinely help. Nearly all of them should feel welcome, and none should be "a picture of the generic thing that was mentioned."
 4. An image search scrolls like the image results people know, and the screen responds to "scroll down" or "show me the third one."
 5. Jamie can open a real web page and scroll it on screen.
 6. Fact-checks show a verdict, a one-line reason and the sources.
@@ -71,13 +71,22 @@ It runs on each natural pause, at most every ~3 seconds. It returns one structur
 - `command`: an explicit request ("pull that up," "scroll down," "go back," "close it," "show the second picture," "play it," "mute it"). Commands skip all the taste checks and run immediately.
 - `start_thread` (with a topic and a goal: *describe / fact-check / find media / find the page / back up a claim*) or `update_thread` / `cancel_thread`
 
-**Taste rules** (in the prompt and enforced in code):
-- Help when someone is **reaching for something**: can't remember a name or a number, describes something visual, asks "what was that called," or states a fact that's probably wrong and matters to the point.
-- Don't show things just because a topic came up. Being relevant isn't enough. It has to *help this moment*.
-- Leave at least ~45 seconds between unprompted items. Never cover something someone is actively using.
-- **Callbacks** to earlier topics have a higher bar: the finding must change or clearly add to what was said (a correction, a surprising number, the answer to a question nobody settled). Phrased as "Regarding ___ from earlier…".
-- One adjustable setting from **Quiet** to **Chatty** sets the thresholds.
-- Safe Search is on and nothing graphic appears without being asked for.
+**Taste: show the specific thing, not the topic.**
+Unprompted items are welcome and don't have to be rare, as long as each one earns its place. Before showing anything, Jamie asks itself:
+1. **Is it specific?** It must be *the* thing being talked about, not the general category. "A concert in Belize in April where they played techno by that artist" → that artist, that festival, that track. **Not** a picture of Belize.
+2. **Is it new to the room?** Everyone knows what a snowman or a beach looks like. Showing it adds nothing. An obscure hat, a person's face, a building, a statistic, a song: yes.
+3. **Does it make the conversation better?** It helps someone who is struggling (a name, a number, something visual), corrects something that matters, or adds an interesting detail that gives people more to talk about.
+4. **Is now the moment?** Don't cover something people are using. Don't pull up something for a topic the conversation already left, unless it's a worthwhile callback.
+
+Good examples: the artist and the festival from the Belize story, the exact hat being described, a "wait, how tall is that building?" number, a short clip of the thing being described, a surprising fact related to a claim someone just made.
+Bad examples: a snowman, a generic map of a country someone mentioned, a Wikipedia page for a common word, anything that repeats what was just said.
+
+Other rules:
+- Fact-checks are **friendly but direct**: "Actually, it was 1912, not 1915. Close though."
+- **Callbacks** ("Regarding ___ from earlier…") need the finding to add something real: a correction, a surprising number, or the answer to something left unsettled.
+- No fixed quota. There's a short cooldown (~20s) so items don't pile on each other, and a **Quiet ↔ Chatty** setting moves the bar.
+- Safe Search on. Nothing graphic unless asked for.
+- **Feedback during play tests:** saying "nice one, Jamie" or "not that" (or tapping 👍/👎 on the Remote) is logged with what Jamie saw at the time. Those examples tune the producer's guidance as we play test.
 
 ### 3. Research threads
 - Each thread is a short Claude agent run with tools: `web_search`, `web_fetch`, `image_search`, `video_search`, `news_search`, `wikipedia`, `open_page` (live browser) and `fact_check` (a verdict structure).
@@ -102,6 +111,14 @@ It runs on each natural pause, at most every ~3 seconds. It returns one structur
 ### 6. Voice commands
 Anyone can give them. They're recognized from the transcript and don't need a wake word, though "Jamie, …" makes them certain. Examples: pull that up · scroll down / up · next / back · zoom in · click the second one · open that · play it · pause · mute · close it · what did you find · go back to the hat.
 
+## Phone and video calls
+
+Same Jamie, different audio sources:
+- **Call on speaker, Jamie on another device.** For example, the call on a laptop on speaker and Jamie listening on the phone. Works with any call app; no setup.
+- **Laptop, browser-based call (Google Meet, Zoom in the browser, etc.).** Jamie in Chrome captures the call tab's audio plus the laptop mic. Cleaner audio, and it hears everyone clearly.
+- **Remote participants see Jamie** when you share Jamie's Stage window in the call.
+- Not possible: Jamie listening to a call happening *on the same iPhone*. iOS doesn't let a web app hear other apps' audio. Use one of the options above.
+
 ## Known risks (tested first)
 
 1. **iPhone as both mic and AirPlay source.** iOS Safari sometimes lowers or reroutes playback audio while the mic is active. Week-one test: video audio to the Apple TV while the mic stays live. Fallback: use any second device (old phone or iPad) as the mic, with the first phone as the screen.
@@ -115,9 +132,9 @@ Anyone can give them. They're recognized from the transcript and don't need a wa
 |---|---|
 | Deepgram streaming | 0.50 |
 | Producer (Claude Opus 5.5, low effort, cached context) | 2–4 |
-| Research threads (~15–25/hour, incl. web search) | 2–4 |
+| Research threads (~15–40/hour, incl. web search) | 2–6 |
 | Serper | < 0.10 |
-| **Total** | **~$5–9/hour**, plus ~$10–20/month for hosting |
+| **Total** | **~$5–11/hour**, plus ~$10–20/month for hosting |
 
 Option to decide later: run the frequent producer step on Claude Haiku 5.5 to cut its cost ~40× and speed it up, keeping Opus for research. I'd only do that if testing shows Haiku's taste holds up.
 
@@ -128,8 +145,9 @@ Option to decide later: run the frequent producer step on Claude Haiku 5.5 to cu
 3. **Producer and threads.** Unprompted research, parallel threads, editor, cooldowns, the Quiet↔Chatty setting.
 4. **Live browser.** Server Chromium streamed to the Stage, scroll/click/back by voice, computer use for fuzzy clicks.
 5. **Fact-checks, video, callbacks.** "Regarding X from earlier…", held cards, "what did you find?"
-6. **Save switch and recaps.** Opt-in saving, session history with transcript and cards.
-7. **Tuning.** Play recorded conversations through it and adjust the taste.
+6. **Calls.** Tab-audio capture on laptop, call-friendly layout for screen sharing.
+7. **Save switch and recaps.** Opt-in saving, session history with transcript and cards.
+8. **Tuning.** Play recorded conversations through it and adjust the taste.
 
 ## Repo layout (planned)
 
