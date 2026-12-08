@@ -15,7 +15,7 @@ A producer in the room: listens to a conversation and pulls up what helps. See [
 **Step 2 (done):** "Jamie, pull that up."
 
 - Say "Jamie, pull that up" (or "pull up a capotain", "Jamie, how tall is the Burj Khalifa?"). A placeholder goes on screen at once. Claude reads the last few minutes of conversation to work out what "that" is, picking the specific thing over the general topic.
-- Pictures come up in a numbered grid, like an image search. Questions get a fact card: a big answer, a line of detail and a picture. A fact-check line says it straight ("Actually it's about 2,700 feet, not 2,000").
+- Pictures come up in a numbered grid, like an image search. Questions get a fact card: a big answer, a line of detail and a picture. The picture goes up as soon as it's found, and the answer fills in when research finishes. A fact-check line says it straight ("Actually it's about 2,700 feet, not 2,000").
 - Jamie's line sits at the bottom of the screen with its sources.
 - Voice controls, with no wake word needed while something is on screen: "show me number 3", "next one", "go back", "scroll down", "close it". Tapping a screen, arrow keys and the Remote work too.
 - Images come from Google Images via Serper when `SERPER_API_KEY` is set. Without it, a keyless fallback uses Wikipedia and Openverse, which is fine for famous things and weak for everything else.
@@ -32,11 +32,11 @@ npm run build && npm run smoke   # full browser run-through with a simulated mic
 JAMIE_PASSCODE=... npm run live -- https://<app>.fly.dev   # real Claude and image search on a running Jamie
 ```
 
-`npm run live` types a short conversation into a new session and prints what Jamie put on screen, what it said and how long it took: a "pull that up" that needs context, voice controls, a fact-check, and a taste test (a concert in Belize should bring up the artist, not Belize). It costs a few cents of Claude per run.
+`npm run live` types a short conversation into a new session and prints what Jamie put on screen, what it said and how long it took: a "pull that up" that needs context, voice controls, a fact-check, and a taste test (a concert in Belize should bring up the artist, not Belize). It also reports how long the first picture took and checks that pictures come from Google Images. It costs a few cents of Claude per run.
 
 With no `DEEPGRAM_API_KEY`, Jamie runs with typed lines only. Set it in your shell to try real speech locally. Likewise `ANTHROPIC_API_KEY` (Claude), `SERPER_API_KEY` (Google Images) and optionally `JAMIE_MODEL` (default `claude-opus-5-5`).
 
-Tests never call real services: Deepgram and Claude are faked (`server/test/fake-deepgram.ts`, and a fake Messages API in `brain.test.ts` and `scripts/smoke.mjs`). The smoke run does use the real keyless image search, so it needs internet access. `JAMIE_ANTHROPIC_BASE_URL` points the server at the fake; don't set it in production.
+Tests never call real services: Deepgram and Claude are faked (`server/test/fake-deepgram.ts`, and a fake Messages API in `brain.test.ts` and `scripts/smoke.mjs`). The smoke run uses a fake Serper that returns 30 results, as Google Images does, and checks that the grid's tiles keep their shape; its pictures are real Wikipedia thumbnails, so it needs internet access to show them. `JAMIE_ANTHROPIC_BASE_URL` and `JAMIE_SERPER_URL` point the server at the fakes; don't set them in production.
 
 ## Layout
 
